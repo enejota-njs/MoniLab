@@ -4,6 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { LaboratoriesModule } from './laboratories/laboratories.module.js';
+import { MonitorModule } from './monitors/monitors.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { LaboratoriesModule } from './laboratories/laboratories.module.js';
       }),
     }),
     LaboratoriesModule,
+    MonitorModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
