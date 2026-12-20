@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { LaboratoriesModule } from './laboratories/laboratories.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AppService } from './app.service.js';
         synchronize: false,
       }),
     }),
+    LaboratoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

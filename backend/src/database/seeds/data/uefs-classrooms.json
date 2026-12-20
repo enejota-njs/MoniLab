@@ -1,0 +1,478 @@
+[
+  {
+    "name": "PT70s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT71s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT72s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT73s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT74s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT75s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT76s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT77s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT78s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PT79s",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT10",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT11",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT12",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT13",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT14",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT15",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT16",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT17",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT18",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT19",
+    "location": "Módulo 1"
+  },
+  {
+    "name": "PAT20",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT21",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT22",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT23",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT24",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT25",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT26",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT27",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT28",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT29",
+    "location": "Módulo 2"
+  },
+  {
+    "name": "PAT30",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT31",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT32",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT33",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT34",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT35",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT36",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT37",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT38",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT39",
+    "location": "Módulo 3"
+  },
+  {
+    "name": "PAT40",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT41",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT42",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT43",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT44",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT45",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT46",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT47",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT48",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT49",
+    "location": "Módulo 4"
+  },
+  {
+    "name": "PAT50",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT51",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT52",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT53",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT54",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT55",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT56",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT57",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT58",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT59",
+    "location": "Módulo 5"
+  },
+  {
+    "name": "PAT70",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT71",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT72",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT73",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT74",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT75",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT76",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT77",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT78",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PAT79",
+    "location": "Módulo 7"
+  },
+  {
+    "name": "PA101",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA102",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA103",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA104",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA105",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA106",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA107",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA108",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA109",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA110",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA111",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA112",
+    "location": "Pavilhão de aula padrão 1° andar"
+  },
+  {
+    "name": "PA201",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA202",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA203",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA204",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA205",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA206",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA207",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA208",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA209",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA210",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA211",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA212",
+    "location": "Pavilhão de aula padrão 2° andar"
+  },
+  {
+    "name": "PA001",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA002",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA003",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA004",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA005",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA006",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA007",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA008",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA009",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA010",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PA011",
+    "location": "Pavilhão de aula padrão térreo"
+  },
+  {
+    "name": "PAV01",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV02",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV03",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV04",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV05",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV06",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV07",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV08",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV09",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV10",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV11",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV12",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV13",
+    "location": "Pavilhão de aulas"
+  },
+  {
+    "name": "PAV14",
+    "location": "Pavilhão de aulas"
+  }
+]

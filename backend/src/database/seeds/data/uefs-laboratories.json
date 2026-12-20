@@ -1,0 +1,332 @@
+[
+  {
+    "name": "LAC - Laboratório de Análises Clínicas e Parasitologia"
+  },
+  {
+    "name": "LAPH - Laboratório de Animais Peçonhentos e Herpetologia"
+  },
+  {
+    "name": "LBC - Laboratório de Biologia Celular"
+  },
+  {
+    "name": "LADROS - Laboratório de Drosophila"
+  },
+  {
+    "name": "LEC - Laboratório de Ensino de Ciências"
+  },
+  {
+    "name": "LENT - Laboratório de Entomologia"
+  },
+  {
+    "name": "LETNO - Laboratório de Etnobiologia e Etnoecologia"
+  },
+  {
+    "name": "LAFICO - Laboratório de Ficologia"
+  },
+  {
+    "name": "LAFISA - Laboratório de Fisiologia Animal Comparada"
+  },
+  {
+    "name": "FLOVE - Laboratório de Flora e Vegetação"
+  },
+  {
+    "name": "GENTOX - Laboratório de Genética Toxicológica"
+  },
+  {
+    "name": "LGF - Laboratório de Genômica Funcional"
+  },
+  {
+    "name": "LIPE - Laboratório de Ictiologia e Pesca"
+  },
+  {
+    "name": "LIAB - Laboratório de Informática Aplicada à Biologia"
+  },
+  {
+    "name": "LIMNOBIO - Laboratório de Limnologia"
+  },
+  {
+    "name": "LAMIC - Laboratório de Micologia"
+  },
+  {
+    "name": "LAMA - Laboratório de Microbiologia Ambiental e Saúde Pública"
+  },
+  {
+    "name": "LAMIV - Laboratório de Micromorfologia Vegetal"
+  },
+  {
+    "name": "LABMEV - Laboratório de Microscopia Eletrônica de Varredura"
+  },
+  {
+    "name": "LABIMAGENS - Laboratório de Microscopia Fotônica"
+  },
+  {
+    "name": "LAMVER - Laboratório de Morfologia Comparada de Vertebrados"
+  },
+  {
+    "name": "LABNEURO - Laboratório de Neuropsicofarmacologia"
+  },
+  {
+    "name": "ORNITO - Laboratório de Ornitologia"
+  },
+  {
+    "name": "LAPEM - Laboratório de Pesquisas em Microbiologia"
+  },
+  {
+    "name": "BIOI - Laboratório de Processamento de Dados e Bioinformática"
+  },
+  {
+    "name": "LASIS - Laboratório de Sistemática de Insetos"
+  },
+  {
+    "name": "LAMOL - Laboratório de Sistemática Molecular de Plantas"
+  },
+  {
+    "name": "TAXON - Laboratório de Taxonomia Vegetal"
+  },
+  {
+    "name": "LADIBIO - Laboratório Didático de Biologia"
+  },
+  {
+    "name": "LEMA - Laboratório de Ensino de Matemática"
+  },
+  {
+    "name": "LABMAT - Laboratório de Matemática"
+  },
+  {
+    "name": "LEX 01 - Laboratório de Química"
+  },
+  {
+    "name": "LEX 03 - Laboratório de Química"
+  },
+  {
+    "name": "LEX 05 - Laboratório de Química"
+  },
+  {
+    "name": "LEX 06 - Laboratório de Química"
+  },
+  {
+    "name": "Laboratório de Computação"
+  },
+  {
+    "name": "LASIC - Laboratório de Pesquisa em Sistemas Inteligentes e Cognitivos"
+  },
+  {
+    "name": "LAPRON - Laboratório de Química de Produtos Naturais e Bioativos"
+  },
+  {
+    "name": "LABQUIM - Laboratório de Pesquisa em Química"
+  },
+  {
+    "name": "GEOTRÓPICOS - Laboratório de Estudos da Dinâmica e Gestão do Ambiente Tropical"
+  },
+  {
+    "name": "LAPLAN - Laboratório de Planejamento Territorial"
+  },
+  {
+    "name": "LEG - Laboratório de Ensino de Geografia"
+  },
+  {
+    "name": "LABGEO - Laboratório de Geoprocessamento"
+  },
+  {
+    "name": "LATECIS - Laboratório de Tecnologia em Ciências Sociais"
+  },
+  {
+    "name": "Laboratório de Prática Jurídica / SAJ - Serviço de Atendimento Jurídico"
+  },
+  {
+    "name": "Laboratório de Prática Contábil"
+  },
+  {
+    "name": "Laboratório Didático de Administração e Economia"
+  },
+  {
+    "name": "LAMULI - Laboratório Multidisciplinar das Licenciaturas"
+  },
+  {
+    "name": "Laboratório de Física Experimental I"
+  },
+  {
+    "name": "Laboratório de Física Experimental II"
+  },
+  {
+    "name": "Laboratório de Física Experimental III"
+  },
+  {
+    "name": "Laboratório de Física Experimental IV"
+  },
+  {
+    "name": "Laboratório de Física Moderna - Física Experimental V e VI"
+  },
+  {
+    "name": "Laboratório de Energia Solar"
+  },
+  {
+    "name": "Laboratório de Ensino de Física"
+  },
+  {
+    "name": "Laboratório de Estrutura Eletrônica"
+  },
+  {
+    "name": "LENS - Laboratório de Espectroscopia, Nanomateriais e Sensores"
+  },
+  {
+    "name": "Laboratório de Física no Campus"
+  },
+  {
+    "name": "Laboratório de Instrumentação"
+  },
+  {
+    "name": "Laboratório do Grupo de Astrofísica Teórica Observacional"
+  },
+  {
+    "name": "Laboratório de Popularização das Ciências Físicas"
+  },
+  {
+    "name": "LABENF - Laboratório de Enfermagem"
+  },
+  {
+    "name": "Laboratório Central de Farmácia"
+  },
+  {
+    "name": "Laboratório de Farmacotécnica e Cosmetologia"
+  },
+  {
+    "name": "Laboratório de Toxicologia"
+  },
+  {
+    "name": "LABIV - Laboratório de Bioprospecção Vegetal"
+  },
+  {
+    "name": "Laboratório de Enzimologia"
+  },
+  {
+    "name": "Laboratório de Fitoquímica"
+  },
+  {
+    "name": "Laboratório de Modelagem Molecular"
+  },
+  {
+    "name": "Laboratório de Quimioinformática e Avaliação Biológica"
+  },
+  {
+    "name": "Laboratório de Controle de Qualidade Microbiológica"
+  },
+  {
+    "name": "LASEN - Laboratório de Análise Sensorial de Alimentos"
+  },
+  {
+    "name": "LECA - Laboratório de Automação"
+  },
+  {
+    "name": "LABBA - Laboratório de Biotecnologia de Alimentos"
+  },
+  {
+    "name": "LACAD - Laboratório de Computação de Alto Desempenho"
+  },
+  {
+    "name": "LACOVI - Laboratório de Computação Visual"
+  },
+  {
+    "name": "LABDNP - Laboratório de Desenvolvimento de Novos Produtos"
+  },
+  {
+    "name": "LABDU - Laboratório de Durabilidade"
+  },
+  {
+    "name": "LABELE - Laboratório de Eletricidade"
+  },
+  {
+    "name": "LEI - Laboratório de Eletrônica"
+  },
+  {
+    "name": "LABEA - Laboratório de Embalagens de Alimentos"
+  },
+  {
+    "name": "LABEB - Laboratório de Engenharia Bioquímica"
+  },
+  {
+    "name": "LABEST - Laboratório de Estruturas"
+  },
+  {
+    "name": "LABFER - Laboratório de Fermentação"
+  },
+  {
+    "name": "LFIQUI - Laboratório de Fisico-Quimica"
+  },
+  {
+    "name": "LABGMS - Laboratório de Geotecnia e Mecânica dos Solos"
+  },
+  {
+    "name": "LEDS - Laboratório de Hardware"
+  },
+  {
+    "name": "LABHMF - Laboratório de Hidráulica e Mecânica de Fluídos"
+  },
+  {
+    "name": "LAMAT - Laboratório de Materiais de Construção"
+  },
+  {
+    "name": "LAMCE - Laboratório de Métodos Computacionais e Experimentais"
+  },
+  {
+    "name": "LOPU - Laboratório de Operações Unitárias"
+  },
+  {
+    "name": "LABPAN - Laboratório de Panificação"
+  },
+  {
+    "name": "LAPESC - Laboratório de Pesquisa em Sistemas Computacionais"
+  },
+  {
+    "name": "LABPOS - Laboratório de Pós-Graduação"
+  },
+  {
+    "name": "LABPA - Laboratório de Processamento de Alimentos"
+  },
+  {
+    "name": "LABPS - Laboratório de Processamento de Sinais"
+  },
+  {
+    "name": "LAQUA - Laboratório de Qualidade de Alimentos"
+  },
+  {
+    "name": "LABQA - Laboratório de Química de Alimentos"
+  },
+  {
+    "name": "LARSID - Laboratório de Redes"
+  },
+  {
+    "name": "LARC - Laboratório de Robótica e Controle"
+  },
+  {
+    "name": "LABSAN - Laboratório de Saneamento"
+  },
+  {
+    "name": "LABSP - Laboratório de Simulação de Processos"
+  },
+  {
+    "name": "LASICO - Laboratório de Sistemas de Comunicação"
+  },
+  {
+    "name": "LASE - Laboratório de Sistemas Embarcados e Microcontroladores"
+  },
+  {
+    "name": "LATCON - Laboratório de Tecnologia das Construções"
+  },
+  {
+    "name": "LABCD - Laboratório de Tecnologia de Carnes e Derivados"
+  },
+  {
+    "name": "LABTER - Laboratório de Termodinâmica e Transferência de Calor e Massa"
+  },
+  {
+    "name": "LPC - Laboratório em Pesquisa da Computação"
+  },
+  {
+    "name": "LABESOFT - Laboratório de Engenharia de Software"
+  },
+  {
+    "name": "LABGEOTEC - Laboratório de Geotecnologias"
+  }
+]
