@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: monilab-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: monilab_password
+      POSTGRES_DB: monilab
+    ports:
+      - "5433:5432"
+    volumes:
+      - monilab_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  monilab_postgres_data:
