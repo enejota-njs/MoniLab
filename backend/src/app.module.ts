@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { LaboratoriesModule } from './laboratories/laboratories.module.js';
 import { MonitorModule } from './monitors/monitors.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { MonitoringModule } from './monitorings/monitorings.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { AuthModule } from './auth/auth.module.js';
     LaboratoriesModule,
     MonitorModule,
     AuthModule,
+    MonitoringModule,
   ],
   controllers: [AppController],
   providers: [AppService],
