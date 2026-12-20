@@ -34,7 +34,8 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between border-b-[1.5px] border-[var(--ink)] bg-[rgba(244,241,233,0.93)] px-4 py-3.5 backdrop-blur-sm sm:px-8 sm:py-4">
+    <>
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b-[1.5px] border-[var(--ink)] bg-[rgba(244,241,233,0.93)] px-4 py-3.5 backdrop-blur-sm sm:px-8 sm:py-4">
       <Link
         href="/"
         className="flex items-center gap-2.5 text-[var(--ink)] no-underline"
@@ -105,6 +106,20 @@ export function Topbar() {
           </Link>
         )}
       </nav>
-    </header>
+      </header>
+
+      {monitor && (
+        <Link
+          href="/dashboard"
+          className="fixed right-4 bottom-4 z-30 inline-flex max-w-[75vw] items-center gap-2 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--white)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)] shadow-[3px_3px_0_var(--ink)] sm:hidden"
+        >
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-[#2f9e5b]"
+            aria-hidden="true"
+          />
+          <span className="truncate">{monitor.name}</span>
+        </Link>
+      )}
+    </>
   );
 }
