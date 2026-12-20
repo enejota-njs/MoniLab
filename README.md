@@ -229,12 +229,3 @@ Acesse **`http://localhost:3000`** no navegador.
 | `npm run dev -- -H 0.0.0.0` | Expõe o servidor de dev na rede local (para testar no celular) |
 | `npm run build` | Gera o build de produção |
 | `npm run lint` | Executa o ESLint |
-
----
-
-## Próximos passos planejados
-
-- [ ] Cobertura de testes unitários e E2E para `AuthService` e `MonitoringsService`
-- [ ] Preencher a localização detalhada (`location`) dos laboratórios da UEFS
-- [ ] Campo opcional de observações/contato do monitor na monitoria
-- [ ] Deploy em produção (Frontend na Vercel + Backend e PostgreSQL gerenciados)
