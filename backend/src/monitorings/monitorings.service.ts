@@ -1,171 +1,226 @@
 import {
-    BadRequestException,
-    ForbiddenException,
-    Injectable,
-    NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { LaboratoriesService } from '../laboratories/laboratories.service.js';
 import { CreateMonitoringDto } from './dto/create-monitoring.dto.js';
+import { MonitoringScheduleDto } from './dto/monitoring-schedule.dto.js';
 import { UpdateMonitoringDto } from './dto/update-monitoring.dto.js';
+import { MonitoringSchedule } from './entities/monitoring-schedule.entity.js';
 import { Monitoring } from './entities/monitoring.entity.js';
 import { DayOfWeek } from './enums/day-of-week.enum.js';
 
 export interface ListMonitoringsFilters {
-    laboratoryId?: string;
-    dayOfWeek?: DayOfWeek;
+  laboratoryId?: string;
+  dayOfWeek?: DayOfWeek;
 }
+
+const DAY_ORDER: DayOfWeek[] = [
+  DayOfWeek.MONDAY,
+  DayOfWeek.TUESDAY,
+  DayOfWeek.WEDNESDAY,
+  DayOfWeek.THURSDAY,
+  DayOfWeek.FRIDAY,
+  DayOfWeek.SATURDAY,
+  DayOfWeek.SUNDAY,
+];
 
 @Injectable()
 export class MonitoringsService {
-    constructor(
-        @InjectRepository(Monitoring)
-        private readonly monitoringsRepository: Repository<Monitoring>,
-        private readonly laboratoriesService: LaboratoriesService,
-    ) {}
+  constructor(
+    @InjectRepository(Monitoring)
+    private readonly monitoringsRepository: Repository<Monitoring>,
+    @InjectRepository(MonitoringSchedule)
+    private readonly schedulesRepository: Repository<MonitoringSchedule>,
+    private readonly laboratoriesService: LaboratoriesService,
+  ) {}
 
-    async create(monitorId: string, dto: CreateMonitoringDto) {
-        this.validateTimeRange(dto.startTime, dto.endTime);
-        await this.laboratoriesService.findOne(dto.laboratoryId);
+  async create(monitorId: string, dto: CreateMonitoringDto) {
+    this.validateSchedules(dto.schedules);
+    await this.laboratoriesService.findOne(dto.laboratoryId);
 
-        const monitoring = this.monitoringsRepository.create({
-            subject: dto.subject.trim(),
-            dayOfWeek: dto.dayOfWeek,
-            startTime: dto.startTime,
-            endTime: dto.endTime,
-            laboratoryId: dto.laboratoryId,
-            monitorId,
-        });
+    const monitoring = this.monitoringsRepository.create({
+      subject: dto.subject.trim(),
+      laboratoryId: dto.laboratoryId,
+      monitorId,
+      schedules: dto.schedules.map((s) =>
+        this.schedulesRepository.create({
+          dayOfWeek: s.dayOfWeek,
+          startTime: s.startTime,
+          endTime: s.endTime,
+        }),
+      ),
+    });
 
-        const saved = await this.monitoringsRepository.save(monitoring);
-        return this.findOneFormatted(saved.id);
+    const saved = await this.monitoringsRepository.save(monitoring);
+    return this.findOneFormatted(saved.id);
+  }
+
+  async findAll(filters?: ListMonitoringsFilters) {
+    const where: FindOptionsWhere<Monitoring> = {};
+
+    if (filters?.laboratoryId) {
+      where.laboratoryId = filters.laboratoryId;
     }
 
-    async findAll(filters?: ListMonitoringsFilters) {
-        const where: FindOptionsWhere<Monitoring> = {};
+    const monitorings = await this.monitoringsRepository.find({
+      where,
+      relations: {
+        laboratory: true,
+        monitor: true,
+        schedules: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
 
-        if (filters?.laboratoryId) {
-            where.laboratoryId = filters.laboratoryId;
-        }
+    const filtered = filters?.dayOfWeek
+      ? monitorings.filter((m) =>
+          m.schedules.some((s) => s.dayOfWeek === filters.dayOfWeek),
+        )
+      : monitorings;
 
-        if (filters?.dayOfWeek) {
-            where.dayOfWeek = filters.dayOfWeek;
-        }
+    return filtered.map((monitoring) => this.formatMonitoring(monitoring));
+  }
 
-        const monitorings = await this.monitoringsRepository.find({
-            where,
-            relations: {
-                laboratory: true,
-                monitor: true,
-            },
-            order: {
-                dayOfWeek: 'ASC',
-                startTime: 'ASC',
-            },
-        });
+  async findByMonitor(monitorId: string) {
+    const monitorings = await this.monitoringsRepository.find({
+      where: { monitorId },
+      relations: {
+        laboratory: true,
+        monitor: true,
+        schedules: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
 
-        return monitorings.map((monitoring) => this.formatMonitoring(monitoring));
+    return monitorings.map((monitoring) => this.formatMonitoring(monitoring));
+  }
+
+  async update(id: string, monitorId: string, dto: UpdateMonitoringDto) {
+    const monitoring = await this.findEntityOrFail(id);
+
+    if (monitoring.monitorId !== monitorId) {
+      throw new ForbiddenException(
+        'Você só pode editar suas próprias monitorias.',
+      );
     }
 
-    async findByMonitor(monitorId: string) {
-        const monitorings = await this.monitoringsRepository.find({
-            where: {monitorId},
-            relations: {
-                laboratory: true,
-                monitor: true,
-            },
-            order: {
-                dayOfWeek: 'ASC',
-                startTime: 'ASC',
-            },
-        });
-
-        return monitorings.map((monitoring) =>this.formatMonitoring(monitoring));
+    if (dto.laboratoryId) {
+      await this.laboratoriesService.findOne(dto.laboratoryId);
     }
 
-    async update(id: string, monitorId: string, dto: UpdateMonitoringDto) {
-        const monitoring = await this.findEntityOrFail(id);
-
-        if (monitoring.monitorId !== monitorId) {
-            throw new ForbiddenException(
-                'Você só pode editar suas próprias monitorias',
-            );
-        }
-
-        if (dto.laboratoryId) {
-            await this.laboratoriesService.findOne(dto.laboratoryId);
-        }
-
-        const nextStartTime = dto.startTime ?? monitoring.startTime;
-        const nextEndTime = dto.endTime ?? monitoring.endTime;
-        this.validateTimeRange(nextStartTime, nextEndTime);
-
-        monitoring.subject = dto.subject ? dto.subject.trim() : monitoring.subject;
-        monitoring.dayOfWeek = dto.dayOfWeek ?? monitoring.dayOfWeek;
-        monitoring.startTime = nextStartTime;
-        monitoring.endTime = nextEndTime;
-        monitoring.laboratoryId = dto.laboratoryId ?? monitoring.laboratoryId;
-
-        await this.monitoringsRepository.save(monitoring);
-        return this.findOneFormatted(monitoring.id);
+    if (dto.schedules) {
+      this.validateSchedules(dto.schedules);
     }
 
-    async remove(id: string, monitorId: string): Promise<void> {
-        const monitoring = await this.findEntityOrFail(id);
+    monitoring.subject = dto.subject ? dto.subject.trim() : monitoring.subject;
+    monitoring.laboratoryId = dto.laboratoryId ?? monitoring.laboratoryId;
 
-        if (monitoring.monitorId !== monitorId) {
-            throw new ForbiddenException(
-                'Você só pode excluir sua próprias monitorias.',
-            );
-        }
+    await this.monitoringsRepository.save(monitoring);
 
-        await this.monitoringsRepository.remove(monitoring);
+    if (dto.schedules) {
+      await this.schedulesRepository.delete({ monitoringId: monitoring.id });
+
+      const nextSchedules = dto.schedules.map((s) =>
+        this.schedulesRepository.create({
+          dayOfWeek: s.dayOfWeek,
+          startTime: s.startTime,
+          endTime: s.endTime,
+          monitoringId: monitoring.id,
+        }),
+      );
+
+      await this.schedulesRepository.save(nextSchedules);
     }
 
-    private validateTimeRange(startTime: string, endTime: string) {
-        if (startTime >= endTime) {
-            throw new BadRequestException(
-                'O horário de início deve ser anterior ao horário de término.',
-            );
-        }
+    return this.findOneFormatted(monitoring.id);
+  }
+
+  async remove(id: string, monitorId: string): Promise<void> {
+    const monitoring = await this.findEntityOrFail(id);
+
+    if (monitoring.monitorId !== monitorId) {
+      throw new ForbiddenException(
+        'Você só pode excluir suas próprias monitorias.',
+      );
     }
 
-    private async findEntityOrFail(id: string): Promise<Monitoring> {
-        const monitoring = await this.monitoringsRepository.findOne({
-            where: {id},
-        });
+    await this.monitoringsRepository.remove(monitoring);
+  }
 
-        if (!monitoring) {
-            throw new NotFoundException(`Monitoria com id ${id} não encontrada.`);
-        }
-
-        return monitoring;
+  private validateSchedules(schedules: MonitoringScheduleDto[]) {
+    for (const schedule of schedules) {
+      if (schedule.startTime >= schedule.endTime) {
+        throw new BadRequestException(
+          'O horário de início deve ser anterior ao horário de término.',
+        );
+      }
     }
 
-    private async findOneFormatted(id: string) {
-        const monitoring = await this.monitoringsRepository.findOne({
-            where: {id},
-            relations: {
-                laboratory: true,
-                monitor: true,
-            },
-        });
+    for (let i = 0; i < schedules.length; i++) {
+      for (let j = i + 1; j < schedules.length; j++) {
+        const a = schedules[i];
+        const b = schedules[j];
 
-        if (!monitoring) {
-            throw new NotFoundException(`Monitoria com id ${id} não encontrada.`);
+        const sameDay = a.dayOfWeek === b.dayOfWeek;
+        const overlaps = a.startTime < b.endTime && b.startTime < a.endTime;
+
+        if (sameDay && overlaps) {
+          throw new BadRequestException(
+            'Existem horários sobrepostos no mesmo dia nessa monitoria.',
+          );
         }
+      }
+    }
+  }
 
-        return this.formatMonitoring(monitoring);
+  private async findEntityOrFail(id: string): Promise<Monitoring> {
+    const monitoring = await this.monitoringsRepository.findOne({
+      where: { id },
+    });
+
+    if (!monitoring) {
+      throw new NotFoundException(`Monitoria com id ${id} não encontrada.`);
     }
 
-    private formatMonitoring(monitoring: Monitoring) {
-        return {
+    return monitoring;
+  }
+
+  private async findOneFormatted(id: string) {
+    const monitoring = await this.monitoringsRepository.findOne({
+      where: { id },
+      relations: {
+        laboratory: true,
+        monitor: true,
+        schedules: true,
+      },
+    });
+
+    if (!monitoring) {
+      throw new NotFoundException(`Monitoria com id ${id} não encontrada.`);
+    }
+
+    return this.formatMonitoring(monitoring);
+  }
+
+  private formatMonitoring(monitoring: Monitoring) {
+    const sortedSchedules = [...(monitoring.schedules ?? [])].sort((a, b) => {
+      const dayDiff =
+        DAY_ORDER.indexOf(a.dayOfWeek) - DAY_ORDER.indexOf(b.dayOfWeek);
+      return dayDiff !== 0 ? dayDiff : a.startTime.localeCompare(b.startTime);
+    });
+
+    return {
       id: monitoring.id,
       subject: monitoring.subject,
-      dayOfWeek: monitoring.dayOfWeek,
-      startTime: monitoring.startTime,
-      endTime: monitoring.endTime,
       laboratoryId: monitoring.laboratoryId,
       monitorId: monitoring.monitorId,
       createdAt: monitoring.createdAt,
@@ -184,6 +239,12 @@ export class MonitoringsService {
             name: monitoring.monitor.name,
           }
         : undefined,
+      schedules: sortedSchedules.map((s) => ({
+        id: s.id,
+        dayOfWeek: s.dayOfWeek,
+        startTime: s.startTime,
+        endTime: s.endTime,
+      })),
     };
-    }
+  }
 }

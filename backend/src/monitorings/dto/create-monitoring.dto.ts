@@ -1,34 +1,29 @@
+import { Type } from 'class-transformer';
 import {
-    IsEnum,
-    IsNotEmpty,
-    IsString,
-    IsUUID,
-    Matches,
-    MaxLength,
+  ArrayMinSize,
+  IsArray,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateNested,
 } from 'class-validator';
-import { DayOfWeek } from '../enums/day-of-week.enum.js';
-
-const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { MonitoringScheduleDto } from './monitoring-schedule.dto.js';
 
 export class CreateMonitoringDto {
-    @IsString()
-    @IsNotEmpty({message: 'A disciplina é obrigatória.'})
-    @MaxLength(120)
-    subject: string;
+  @IsString()
+  @IsNotEmpty({ message: 'A disciplina é obrigatória.' })
+  @MaxLength(120)
+  subject: string;
 
-    @IsEnum(DayOfWeek, {message: 'Dia da semana inválido.'})
-    dayOfWeek: DayOfWeek;
+  @IsUUID('4', { message: 'O laboratório informado é inválido.' })
+  laboratoryId: string;
 
-    @Matches(TIME_REGEX, {
-        message: 'O horário de início deve estar no formato HH:mm (ex:14:00).',
-    })
-    startTime: string;
-
-    @Matches(TIME_REGEX, {
-        message: 'O horário de término deve estar no formato HH:mm (ex: 16:00).',
-    })
-    endTime: string;
-
-    @IsUUID('4', {message: 'O laboratório informado é inválido.'})
-    laboratoryId: string;
+  @IsArray({ message: 'Os horários devem ser enviados em uma lista.' })
+  @ArrayMinSize(1, {
+    message: 'Informe pelo menos um horário para a monitoria.',
+  })
+  @ValidateNested({ each: true })
+  @Type(() => MonitoringScheduleDto)
+  schedules: MonitoringScheduleDto[];
 }

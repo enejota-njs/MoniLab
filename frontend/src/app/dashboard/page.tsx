@@ -1,13 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { MonitoringCard } from "@/components/MonitoringCard";
+import { useEffect, useState } from "react";
 import { MonitoringFormModal } from "@/components/MonitoringFormModal";
 import { apiFetch, clearToken, getStoredToken } from "@/lib/api";
 import {
-  DAY_OF_WEEK_LABELS,
-  DAYS_OF_WEEK_ORDER,
+  DAY_OF_WEEK_SHORT,
   type AuthMonitor,
   type Laboratory,
   type Monitoring,
@@ -63,15 +61,6 @@ export default function DashboardPage() {
     void loadDashboard();
   }, [router]);
 
-  const sortedMonitorings = useMemo(() => {
-    return [...monitorings].sort((a, b) => {
-      const dayDiff =
-        DAYS_OF_WEEK_ORDER.indexOf(a.dayOfWeek) -
-        DAYS_OF_WEEK_ORDER.indexOf(b.dayOfWeek);
-      return dayDiff !== 0 ? dayDiff : a.startTime.localeCompare(b.startTime);
-    });
-  }, [monitorings]);
-
   function openCreateModal() {
     setEditing(null);
     setFormOpen(true);
@@ -89,7 +78,7 @@ export default function DashboardPage() {
       );
       showToast("Monitoria atualizada.");
     } else {
-      setMonitorings((prev) => [...prev, saved]);
+      setMonitorings((prev) => [saved, ...prev]);
       showToast("Monitoria cadastrada! Já aparece na consulta pública.");
     }
 
@@ -140,10 +129,10 @@ export default function DashboardPage() {
             Olá, {firstName}
           </h1>
           <p className="mt-1 text-[14.5px] text-[var(--ink-soft)]">
-            {sortedMonitorings.length === 0
+            {monitorings.length === 0
               ? "Cadastre seus horários para os alunos te encontrarem."
-              : `Você tem ${sortedMonitorings.length} ${
-                  sortedMonitorings.length === 1
+              : `Você tem ${monitorings.length} ${
+                  monitorings.length === 1
                     ? "monitoria cadastrada"
                     : "monitorias cadastradas"
                 }.`}
@@ -164,7 +153,7 @@ export default function DashboardPage() {
         Minhas monitorias
       </h2>
 
-      {sortedMonitorings.length === 0 ? (
+      {monitorings.length === 0 ? (
         <div className="rounded-[10px] border-[1.5px] border-dashed border-[var(--border)] bg-[var(--white)] px-6 py-10 text-center">
           <h3 className="text-lg font-semibold text-[var(--ink)]">
             Nenhuma monitoria cadastrada ainda
@@ -174,14 +163,65 @@ export default function DashboardPage() {
           </p>
         </div>
       ) : (
-        <div>
-          {sortedMonitorings.map((monitoring) => (
-            <MonitoringCard
-              key={monitoring.id}
-              monitoring={monitoring}
-              subtitle={DAY_OF_WEEK_LABELS[monitoring.dayOfWeek]}
-              actions={
-                <>
+        <div className="space-y-3">
+          {monitorings.map((monitoring) => {
+            const lab = monitoring.laboratory;
+            const isLab = lab?.type === "LABORATORY";
+
+            return (
+              <article
+                key={monitoring.id}
+                className="flex flex-wrap items-start justify-between gap-4 rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] p-4 transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:p-5"
+              >
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div>
+                    <h3 className="text-[18px] font-semibold leading-snug text-[var(--ink)]">
+                      {monitoring.subject}
+                    </h3>
+
+                    {lab && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
+                        <span
+                          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            isLab
+                              ? "bg-[var(--coral)] text-[var(--coral-ink)]"
+                              : "bg-[var(--teal)] text-[var(--teal-ink)]"
+                          }`}
+                        >
+                          {isLab ? "Laboratório" : "Sala de aula"}
+                        </span>
+                        <strong className="font-semibold text-[var(--ink)]">
+                          {lab.name}
+                        </strong>
+                        {lab.location && <span>{lab.location}</span>}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Chips de todos os dias e horários desta monitoria */}
+                  {monitoring.schedules.length === 0 ? (
+                    <p className="text-xs font-medium text-[var(--coral)]">
+                      Sem horários cadastrados — clique em Editar para adicionar.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {monitoring.schedules.map((schedule) => (
+                        <span
+                          key={schedule.id}
+                          className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--hl)] px-3 py-1 text-xs font-semibold text-[var(--hl-ink)]"
+                        >
+                          <span>{DAY_OF_WEEK_SHORT[schedule.dayOfWeek]}</span>
+                          <span className="opacity-60">·</span>
+                          <span>
+                            {schedule.startTime}–{schedule.endTime}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
                   <button
                     type="button"
                     onClick={() => openEditModal(monitoring)}
@@ -196,10 +236,10 @@ export default function DashboardPage() {
                   >
                     Excluir
                   </button>
-                </>
-              }
-            />
-          ))}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
@@ -233,10 +273,12 @@ export default function DashboardPage() {
               Excluir monitoria?
             </h2>
             <p className="mt-2 mb-6 text-sm text-[var(--ink-soft)]">
-              <strong className="text-[var(--ink)]">{deleting.subject}</strong>,{" "}
-              {DAY_OF_WEEK_LABELS[deleting.dayOfWeek].toLowerCase()},{" "}
-              {deleting.startTime} às {deleting.endTime}. Ela some da consulta
-              pública e não dá para desfazer.
+              <strong className="text-[var(--ink)]">{deleting.subject}</strong>{" "}
+              ({deleting.schedules.length}{" "}
+              {deleting.schedules.length === 1
+                ? "horário cadastrado"
+                : "horários cadastrados"}
+              ). Ela some da consulta pública e não dá para desfazer.
             </p>
             <div className="flex flex-wrap gap-3">
               <button

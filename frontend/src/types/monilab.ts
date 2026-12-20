@@ -34,17 +34,22 @@ export interface AuthResponse {
   monitor: AuthMonitor;
 }
 
-export interface Monitoring {
+export interface MonitoringSchedule {
   id: string;
-  subject: string;
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
+}
+
+export interface Monitoring {
+  id: string;
+  subject: string;
   laboratoryId: string;
   monitorId: string;
   createdAt: string;
   laboratory?: Laboratory;
   monitor?: MonitorSummary;
+  schedules: MonitoringSchedule[];
 }
 
 export const DAY_OF_WEEK_LABELS: Record<DayOfWeek, string> = {
@@ -55,6 +60,16 @@ export const DAY_OF_WEEK_LABELS: Record<DayOfWeek, string> = {
   FRIDAY: 'Sexta-feira',
   SATURDAY: 'Sábado',
   SUNDAY: 'Domingo',
+};
+
+export const DAY_OF_WEEK_SHORT: Record<DayOfWeek, string> = {
+  MONDAY: 'Seg',
+  TUESDAY: 'Ter',
+  WEDNESDAY: 'Qua',
+  THURSDAY: 'Qui',
+  FRIDAY: 'Sex',
+  SATURDAY: 'Sáb',
+  SUNDAY: 'Dom',
 };
 
 export const DAYS_OF_WEEK_ORDER: DayOfWeek[] = [

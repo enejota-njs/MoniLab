@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { Laboratory } from '../laboratories/entities/laboratory.entity.js';
 import { Monitor } from '../monitors/entities/monitor.entity.js';
 import { Monitoring } from '../monitorings/entities/monitoring.entity.js';
+import { MonitoringSchedule } from '../monitorings/entities/monitoring-schedule.entity.js';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -11,7 +12,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [Laboratory, Monitor, Monitoring],
+  entities: [Laboratory, Monitor, Monitoring, MonitoringSchedule],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,
 });

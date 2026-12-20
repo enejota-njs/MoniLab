@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
-import type { Monitoring } from "@/types/monilab";
+import type { Monitoring, MonitoringSchedule } from "@/types/monilab";
 
 interface MonitoringCardProps {
   monitoring: Monitoring;
+  schedule: MonitoringSchedule;
   subtitle: string;
   actions?: ReactNode;
 }
 
 export function MonitoringCard({
   monitoring,
+  schedule,
   subtitle,
   actions,
 }: MonitoringCardProps) {
@@ -18,9 +20,9 @@ export function MonitoringCard({
   return (
     <article className="mb-3 flex flex-wrap items-stretch gap-4 overflow-hidden rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:gap-5">
       <div className="flex w-[78px] shrink-0 flex-col items-center justify-center border-r-[1.5px] border-[var(--ink)] bg-[var(--hl)] px-2 py-3 font-serif text-[17px] font-bold leading-tight text-[var(--hl-ink)] sm:w-[92px] sm:text-[19px]">
-        <span>{monitoring.startTime}</span>
+        <span>{schedule.startTime}</span>
         <span className="font-sans text-xs font-semibold opacity-75">
-          até {monitoring.endTime}
+          até {schedule.endTime}
         </span>
       </div>
 

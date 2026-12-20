@@ -1,46 +1,44 @@
 import {
-    Column,
-    CreateDateColumn,
-    Entity,
-    JoinColumn,
-    ManyToOne,
-    PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
 } from 'typeorm';
 import { Laboratory } from '../../laboratories/entities/laboratory.entity.js';
 import { Monitor } from '../../monitors/entities/monitor.entity.js';
-import { DayOfWeek } from '../enums/day-of-week.enum.js';
+import { MonitoringSchedule } from './monitoring-schedule.entity.js';
 
 @Entity('monitorings')
 export class Monitoring {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column({type: 'varchar', length:120})
-    subject: string;
+  @Column({ type: 'varchar', length: 120 })
+  subject: string;
 
-    @Column({name: 'day_of_week', type: 'varchar', length:15})
-    dayOfWeek: DayOfWeek;
+  @Column({ name: 'monitor_id', type: 'uuid' })
+  monitorId: string;
 
-    @Column({name: 'start_time', type: 'varchar', length:5})
-    startTime: string;
+  @ManyToOne(() => Monitor, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'monitor_id' })
+  monitor: Monitor;
 
-    @Column({name: 'end_time', type: 'varchar', length:5})
-    endTime: string;
+  @Column({ name: 'laboratory_id', type: 'uuid' })
+  laboratoryId: string;
 
-    @Column({ name: 'monitor_id', type: 'uuid' })
-    monitorId: string;
+  @ManyToOne(() => Laboratory, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'laboratory_id' })
+  laboratory: Laboratory;
 
-    @ManyToOne(() => Monitor, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'monitor_id' })
-    monitor: Monitor;
+  @OneToMany(() => MonitoringSchedule, (schedule) => schedule.monitoring, {
+    cascade: true,
+  })
+  schedules: Relation<MonitoringSchedule[]>;
 
-    @Column({ name: 'laboratory_id', type: 'uuid' })
-    laboratoryId: string;
-
-    @ManyToOne(() => Laboratory, { onDelete: 'RESTRICT' })
-    @JoinColumn({ name: 'laboratory_id' })
-    laboratory: Laboratory;
-
-    @CreateDateColumn({ name: 'created_at' })
-    createdAt: Date;
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
 }

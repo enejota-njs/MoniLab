@@ -9,6 +9,7 @@ import {
   type DayOfWeek,
   type LaboratoryType,
   type Monitoring,
+  type MonitoringSchedule,
 } from "@/types/monilab";
 
 const JS_DAY_TO_ENUM: DayOfWeek[] = [
@@ -26,6 +27,11 @@ function normalizeText(value: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+interface ScheduleEntry {
+  monitoring: Monitoring;
+  schedule: MonitoringSchedule;
 }
 
 export default function HomePage() {
@@ -61,21 +67,30 @@ export default function HomePage() {
     void loadMonitorings();
   }, []);
 
-  const filteredMonitorings = useMemo(() => {
+  const filteredEntries = useMemo(() => {
     const query = normalizeText(search.trim());
 
-    return [...monitorings]
-      .filter((m) => {
-        if (selectedDay && m.dayOfWeek !== selectedDay) return false;
-        if (selectedType && m.laboratory?.type !== selectedType) return false;
+    const entries: ScheduleEntry[] = monitorings.flatMap((monitoring) =>
+      (monitoring.schedules ?? []).map((schedule) => ({
+        monitoring,
+        schedule,
+      })),
+    );
+
+    return entries
+      .filter(({ monitoring, schedule }) => {
+        if (selectedDay && schedule.dayOfWeek !== selectedDay) return false;
+        if (selectedType && monitoring.laboratory?.type !== selectedType) {
+          return false;
+        }
 
         if (query) {
           const haystack = normalizeText(
             [
-              m.subject,
-              m.monitor?.name ?? "",
-              m.laboratory?.name ?? "",
-              m.laboratory?.location ?? "",
+              monitoring.subject,
+              monitoring.monitor?.name ?? "",
+              monitoring.laboratory?.name ?? "",
+              monitoring.laboratory?.location ?? "",
             ].join(" "),
           );
           if (!haystack.includes(query)) return false;
@@ -85,9 +100,11 @@ export default function HomePage() {
       })
       .sort((a, b) => {
         const dayDiff =
-          DAYS_OF_WEEK_ORDER.indexOf(a.dayOfWeek) -
-          DAYS_OF_WEEK_ORDER.indexOf(b.dayOfWeek);
-        return dayDiff !== 0 ? dayDiff : a.startTime.localeCompare(b.startTime);
+          DAYS_OF_WEEK_ORDER.indexOf(a.schedule.dayOfWeek) -
+          DAYS_OF_WEEK_ORDER.indexOf(b.schedule.dayOfWeek);
+        return dayDiff !== 0
+          ? dayDiff
+          : a.schedule.startTime.localeCompare(b.schedule.startTime);
       });
   }, [monitorings, search, selectedDay, selectedType]);
 
@@ -218,12 +235,12 @@ export default function HomePage() {
       ) : (
         <>
           <p className="mb-2 text-[13.5px] text-[var(--ink-soft)]">
-            {filteredMonitorings.length === 1
-              ? "1 monitoria encontrada"
-              : `${filteredMonitorings.length} monitorias encontradas`}
+            {filteredEntries.length === 1
+              ? "1 horário de monitoria encontrado"
+              : `${filteredEntries.length} horários de monitoria encontrados`}
           </p>
 
-          {filteredMonitorings.length === 0 ? (
+          {filteredEntries.length === 0 ? (
             <div className="mt-4 rounded-[10px] border-[1.5px] border-dashed border-[var(--border)] bg-[var(--white)] px-6 py-10 text-center">
               <h2 className="text-lg font-semibold text-[var(--ink)]">
                 Nenhuma monitoria encontrada
@@ -245,8 +262,8 @@ export default function HomePage() {
           ) : (
             <div>
               {DAYS_OF_WEEK_ORDER.map((day) => {
-                const group = filteredMonitorings.filter(
-                  (m) => m.dayOfWeek === day,
+                const group = filteredEntries.filter(
+                  (entry) => entry.schedule.dayOfWeek === day,
                 );
                 if (group.length === 0) return null;
 
@@ -267,10 +284,11 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    {group.map((monitoring) => (
+                    {group.map(({ monitoring, schedule }) => (
                       <MonitoringCard
-                        key={monitoring.id}
+                        key={schedule.id}
                         monitoring={monitoring}
+                        schedule={schedule}
                         subtitle={`com ${monitoring.monitor?.name ?? "Monitor"}`}
                       />
                     ))}
