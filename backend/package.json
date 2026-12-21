@@ -13,7 +13,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node dist/main.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -23,7 +23,9 @@
     "migration:generate": "typeorm-ts-node-esm migration:generate -d src/database/data-source.ts",
     "migration:run": "typeorm-ts-node-esm migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-esm migration:revert -d src/database/data-source.ts",
-    "seed:laboratories": "tsx src/database/seeds/laboratories.seed.ts"
+    "migration:run:prod": "typeorm migration:run -d dist/database/data-source.js",
+    "seed:laboratories": "tsx src/database/seeds/laboratories.seed.ts",
+    "seed:laboratories:prod": "node dist/database/seeds/laboratories.seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

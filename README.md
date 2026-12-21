@@ -14,10 +14,10 @@
 
 ## Sobre o projeto
 
-O **MoniLab** nasceu para facilitar a rotina acadêmica de estudantes e monitores:
+O **MoniLab** facilita a rotina acadêmica de estudantes e monitores na UEFS:
 
 - **Para estudantes (acesso 100% aberto):** permite encontrar rapidamente quais monitorias estão disponíveis na semana, em qual laboratório ou sala acontecem e quem é o monitor responsável — sem precisar criar conta.
-- **Para monitores (acesso autenticado):** oferece um painel simples para cadastrar, editar e excluir seus horários semanais (inclusive com múltiplos dias e múltiplos turnos no mesmo dia), escolhendo a partir da lista oficial de **229 locais pré-cadastrados da UEFS**.
+- **Para monitores (acesso autenticado):** oferece um painel para cadastrar, editar e excluir seus horários semanais (inclusive com múltiplos dias e múltiplos turnos no mesmo dia), escolhendo a partir da lista oficial de **229 locais pré-cadastrados da UEFS**.
 
 ---
 
@@ -30,12 +30,17 @@ O **MoniLab** nasceu para facilitar a rotina acadêmica de estudantes e monitore
 - Filtro por tipo de espaço (**Todos**, **Laboratório** ou **Sala de aula**).
 - Interface responsiva (*mobile-first*) pensada para uso tanto no computador quanto no celular.
 
-### Área do Monitor (`/login` e `/dashboard`)
-- Cadastro e login simples de monitores com senha criptografada (`bcryptjs`) e autenticação via **JWT** (`Authorization: Bearer`).
-- Cadastro e edição de monitorias com **múltiplos dias e horários** na mesma monitoria (ex.: segunda de manhã, segunda à tarde e quarta).
-- Validação de consistência de horários (`início < término` e bloqueio de sobreposição dentro da mesma monitoria), permitindo que **dois ou mais monitores compartilhem o mesmo laboratório no mesmo horário**.
-- Seletor inteligente com busca e filtro para os **229 locais da UEFS** (110 laboratórios + 119 salas de aula) populados via seed idempotente.
-- Controle de autorização no backend: somente o monitor proprietário pode editar ou excluir suas próprias monitorias (`403 Forbidden` para terceiros).
+### Área do Monitor (`/login`, `/dashboard` e `/profile`)
+- **Cadastro com verificação de e-mail:** envia código numérico de **6 dígitos** (validade de 15 minutos, salvo com hash `bcryptjs`) via SMTP real (`nodemailer`) antes de liberar o acesso.
+- **Autenticação JWT** (`Authorization: Bearer`) com senhas protegidas por hash (`bcryptjs`).
+- **Recuperação de senha ("Esqueci minha senha"):** fluxo seguro por código de 6 dígitos enviado ao e-mail cadastrado.
+- **Menu de perfil (`/profile`):** edição de nome de exibição (com renovação imediata do JWT) e alteração de senha mediante confirmação da senha atual.
+- **Múltiplos dias e horários por monitoria:** uma mesma monitoria pode ter vários dias e vários turnos no mesmo dia.
+- **Regras de conflito inteligentes:**
+  - Bloqueia sobreposição de horários dentro da mesma monitoria **e** entre monitorias diferentes do **mesmo monitor** (`409 Conflict`).
+  - Permite que **dois ou mais monitores diferentes** compartilhem o mesmo laboratório no mesmo horário.
+- **Seletor inteligente dos 229 locais da UEFS** (110 laboratórios + 119 salas de aula) populados via seed idempotente.
+- **Autorização por proprietário:** somente o monitor dono da monitoria pode editá-la ou excluí-la (`403 Forbidden` para terceiros).
 
 ---
 
@@ -44,8 +49,8 @@ O **MoniLab** nasceu para facilitar a rotina acadêmica de estudantes e monitore
 | Camada | Tecnologias |
 | :--- | :--- |
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, `next/font` (*Fraunces* + *Inter*) |
-| **Backend** | NestJS 12 (ESM), TypeScript, TypeORM, `class-validator`, `class-transformer`, `@nestjs/jwt`, `bcryptjs` |
-| **Banco de Dados** | PostgreSQL 17 (via Docker Compose), Migrations versionadas e Seed idempotente (`tsx`) |
+| **Backend** | NestJS 12 (ESM), TypeScript, TypeORM, `class-validator`, `class-transformer`, `@nestjs/jwt`, `bcryptjs`, `nodemailer` |
+| **Banco de Dados** | PostgreSQL 17 (Docker Compose em dev), Migrations versionadas e Seed idempotente (`tsx`) |
 | **Qualidade e Testes** | Vitest, Supertest, Oxlint, ESLint, Prettier |
 
 ---
@@ -54,24 +59,26 @@ O **MoniLab** nasceu para facilitar a rotina acadêmica de estudantes e monitore
 
 ```text
 monilab/
-├── docker-compose.yml                # Container PostgreSQL 17 Alpine
+├── docker-compose.yml                # Container PostgreSQL 17 Alpine (desenvolvimento)
 ├── backend/                          # API REST (NestJS + TypeORM)
 │   └── src/
-│       ├── auth/                     # Registro, login, JWT e JwtAuthGuard
+│       ├── auth/                     # Registro, verificação de e-mail, login, reset de senha, perfil e JwtAuthGuard
+│       ├── mail/                     # Envio de e-mails SMTP (nodemailer) com templates HTML
 │       ├── database/
 │       │   ├── data-source.ts        # DataSource CLI para migrations e seeds
 │       │   ├── migrations/           # Histórico versionado do schema SQL
 │       │   └── seeds/                # Seed idempotente + JSONs dos 229 locais da UEFS
 │       ├── laboratories/             # Consulta pública de laboratórios e salas
 │       ├── monitors/                 # Persistência de contas de monitores
-│       └── monitorings/              # CRUD de monitorias e múltiplos horários
+│       └── monitorings/              # CRUD de monitorias, múltiplos horários e validação de conflitos
 └── frontend/                         # Aplicação Web (Next.js App Router)
     └── src/
         ├── app/
         │   ├── page.tsx              # Home pública (/)
-        │   ├── login/page.tsx        # Login e cadastro de monitor (/login)
-        │   └── dashboard/page.tsx    # Painel "Minhas monitorias" (/dashboard)
-        ├── components/               # Topbar, MonitoringCard, LocationPicker, MonitoringFormModal
+        │   ├── login/page.tsx        # Login, cadastro, verificação de e-mail e recuperação de senha (/login)
+        │   ├── dashboard/page.tsx    # Painel "Minhas monitorias" (/dashboard)
+        │   └── profile/page.tsx      # Edição de nome e troca de senha (/profile)
+        ├── components/               # Topbar (com menu de conta), MonitoringCard, LocationPicker, MonitoringFormModal
         ├── lib/api.ts                # Cliente HTTP (fetch + JWT + tratamento de erros)
         └── types/monilab.ts          # Contratos TypeScript compartilhados
 ```
@@ -83,6 +90,7 @@ monilab/
 ```mermaid
 erDiagram
     MONITORS ||--o{ MONITORINGS : "cadastra"
+    MONITORS ||--o{ VERIFICATION_CODES : "recebe"
     LABORATORIES ||--o{ MONITORINGS : "recebe"
     MONITORINGS ||--|{ MONITORING_SCHEDULES : "possui"
 
@@ -91,6 +99,17 @@ erDiagram
         varchar name
         varchar email UK
         varchar password_hash
+        timestamp email_verified_at "nullable"
+        timestamp created_at
+    }
+
+    VERIFICATION_CODES {
+        uuid id PK
+        uuid monitor_id FK
+        varchar code_hash
+        varchar type "EMAIL_VERIFICATION | PASSWORD_RESET"
+        timestamp expires_at
+        timestamp used_at "nullable"
         timestamp created_at
     }
 
@@ -126,12 +145,18 @@ erDiagram
 
 Base URL padrão em desenvolvimento: `http://localhost:3001`
 
-### Autenticação (`/auth`)
+### Autenticação e Perfil (`/auth`)
 | Método | Rota | Acesso | Descrição |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/auth/register` | Público | Cadastra monitor (`name`, `email`, `password`) e retorna `accessToken` + `monitor` |
-| `POST` | `/auth/login` | Público | Autentica monitor (`email`, `password`) e retorna `accessToken` + `monitor` |
-| `GET` | `/auth/me` | JWT | Retorna os dados do monitor autenticado |
+| `POST` | `/auth/register` | Público | Inicia cadastro (`name`, `email`, `password`) e envia código de 6 dígitos por e-mail |
+| `POST` | `/auth/verify-email` | Público | Valida código de 6 dígitos (`email`, `code`), ativa a conta e retorna `accessToken` + `monitor` |
+| `POST` | `/auth/resend-verification` | Público | Reenvia novo código de verificação para cadastros pendentes |
+| `POST` | `/auth/login` | Público | Autentica monitor verificado (`email`, `password`) e retorna `accessToken` + `monitor` |
+| `POST` | `/auth/forgot-password` | Público | Envia código de 6 dígitos para recuperação de senha |
+| `POST` | `/auth/reset-password` | Público | Valida código (`email`, `code`) e grava a nova senha (`newPassword`) |
+| `GET` | `/auth/me` | JWT | Retorna os dados atualizados do monitor autenticado |
+| `PATCH` | `/auth/profile` | JWT | Atualiza o nome do monitor e devolve um novo `accessToken` |
+| `PATCH` | `/auth/password` | JWT | Altera a senha mediante confirmação da senha atual |
 
 ### Laboratórios e Salas (`/laboratories`)
 | Método | Rota | Acesso | Descrição |
@@ -144,7 +169,7 @@ Base URL padrão em desenvolvimento: `http://localhost:3001`
 | :--- | :--- | :--- | :--- |
 | `GET` | `/monitorings` | Público | Lista monitorias com seus horários (`?laboratoryId=` e `?dayOfWeek=` opcionais) |
 | `GET` | `/monitorings/me` | JWT | Lista apenas as monitorias do monitor autenticado |
-| `POST` | `/monitorings` | JWT | Cria uma monitoria com lista de horários (`schedules`) |
+| `POST` | `/monitorings` | JWT | Cria uma monitoria com lista de horários (`schedules`) e validação de conflito |
 | `PATCH` | `/monitorings/:id` | JWT (dono) | Atualiza disciplina, local e/ou horários da monitoria |
 | `DELETE` | `/monitorings/:id` | JWT (dono) | Exclui a monitoria e seus horários em cascata (`204 No Content`) |
 
@@ -178,6 +203,13 @@ DB_USERNAME=postgres
 DB_PASSWORD=monilab_password
 DB_DATABASE=monilab
 JWT_SECRET=substitua_por_uma_chave_secreta_forte
+
+# Opcional em dev (se omitido, os códigos são impressos no terminal)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=seuemail@gmail.com
+SMTP_PASS=sua_senha_de_app_16_letras
+SMTP_FROM="MoniLab UEFS <seuemail@gmail.com>"
 ```
 
 Execute as migrations, popule os laboratórios/salas da UEFS e inicie o servidor:
