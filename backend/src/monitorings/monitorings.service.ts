@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -41,6 +42,7 @@ export class MonitoringsService {
 
   async create(monitorId: string, dto: CreateMonitoringDto) {
     this.validateSchedules(dto.schedules);
+    await this.validateNoConflictWithOtherMonitorings(monitorId, dto.schedules);
     await this.laboratoriesService.findOne(dto.laboratoryId);
 
     const monitoring = this.monitoringsRepository.create({
@@ -119,6 +121,11 @@ export class MonitoringsService {
 
     if (dto.schedules) {
       this.validateSchedules(dto.schedules);
+      await this.validateNoConflictWithOtherMonitorings(
+        monitorId,
+        dto.schedules,
+        monitoring.id,
+      );
     }
 
     monitoring.subject = dto.subject ? dto.subject.trim() : monitoring.subject;
@@ -179,6 +186,34 @@ export class MonitoringsService {
           );
         }
       }
+    }
+  }
+
+  private async validateNoConflictWithOtherMonitorings(
+    monitorId: string,
+    schedules: MonitoringScheduleDto[],
+    excludeMonitoringId?: string,
+  ) {
+    const existingMonitorings = await this.monitoringsRepository.find({
+        where: {monitorId},
+        relations: {schedules: true},
+    });
+
+    for (const existing of existingMonitorings) {
+        if (excludeMonitoringId && existing.id === excludeMonitoringId) {
+            continue;
+        }
+        
+        for (const existingSchedule of existing.schedules ?? []) {
+            for (const newSchedule of schedules) {
+                const sameDay = existingSchedule.dayOfWeek === newSchedule.dayOfWeek;
+                const overlaps = newSchedule.startTime < existingSchedule.endTime && existingSchedule.startTime < newSchedule.endTime;
+
+                if (sameDay && overlaps) {
+                    throw new ConflictException(`Você já possui a monitoria "${existing.subject}" nesse mesmo dia e horário (${existingSchedule.startTime}–${existingSchedule.endTime}).`,);
+                }
+            }
+        }
     }
   }
 

@@ -34,6 +34,12 @@ export interface AuthResponse {
   monitor: AuthMonitor;
 }
 
+export interface RegisterResponse {
+  requiresVerification: boolean;
+  email: string;
+  message: string;
+}
+
 export interface MonitoringSchedule {
   id: string;
   dayOfWeek: DayOfWeek;

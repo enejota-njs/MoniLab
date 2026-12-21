@@ -19,6 +19,9 @@ export class Monitor {
     @Column({name: 'password_hash', type: 'varchar', length:255})
     passwordHash: string;
 
+    @Column({name: 'email_verified_at', type: 'timestamp', nullable:true})
+    emailVerifiedAt: Date | null;
+
     @CreateDateColumn({name: 'created_at'})
     createdAt: Date;
 }

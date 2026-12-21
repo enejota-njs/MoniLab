@@ -37,4 +37,38 @@ export class MonitorService {
         
         return this.monitorsRepository.save(monitor);
     }
+
+    async updateName(id: string, name: string): Promise<Monitor | null> {
+        const monitor = await this.findById(id);
+
+        if (!monitor) return null;
+
+        monitor.name = name.trim()
+        return this.monitorsRepository.save(monitor);
+    }
+
+    async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+        await this.monitorsRepository.update({id}, {passwordHash});
+    }
+
+    async markEmailAsVerified(id: string): Promise<Monitor | null> {
+        const monitor = await this.findById(id);
+        if (!monitor) return null;
+
+        monitor.emailVerifiedAt = new Date();
+        return this.monitorsRepository.save(monitor);
+    }
+
+    async updatePendingMonitor(
+        id: string,
+        name: string,
+        passwordHash: string,
+        ): Promise<Monitor | null> {
+            const monitor = await this.findById(id);
+            if (!monitor) return null;
+
+            monitor.name = name.trim();
+            monitor.passwordHash = passwordHash;
+            return this.monitorsRepository.save(monitor);
+    }
 }
