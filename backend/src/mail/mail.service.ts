@@ -24,7 +24,7 @@ export class MailService {
       this.configService.get<string>('BREVO_SENDER_EMAIL') ??
       this.configService.get<string>('SMTP_USER');
     this.brevoSenderName =
-      this.configService.get<string>('BREVO_SENDER_NAME') ?? 'MoniLab UEFS';
+      this.configService.get<string>('BREVO_SENDER_NAME') ?? 'MoniLab';
 
     const host = this.configService.get<string>('SMTP_HOST');
     const port = Number(this.configService.get<string>('SMTP_PORT') ?? 587);
@@ -34,7 +34,7 @@ export class MailService {
     this.fromAddress =
       this.configService.get<string>('SMTP_FROM') ??
       user ??
-      'MoniLab UEFS <no-reply@monilab.local>';
+      'MoniLab <no-reply@monilab.local>';
 
     if (this.brevoApiKey && this.brevoSenderEmail) {
       this.transporter = null;
