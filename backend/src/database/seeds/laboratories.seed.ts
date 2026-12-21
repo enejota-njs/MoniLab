@@ -29,7 +29,7 @@ async function seedLaboratories() {
 
   const itemsToSeed = [
     {
-      name: 'Remoto (Online)',
+      name: 'Online',
       location: null,
       type: LaboratoryType.REMOTE,
       university: UNIVERSITY,
@@ -47,6 +47,11 @@ async function seedLaboratories() {
       university: UNIVERSITY,
     })),
   ];
+
+  await repository.update(
+    { name: 'Remoto (Online)', university: UNIVERSITY },
+    { name: 'Online' },
+  );
 
   let insertedCount = 0;
 
