@@ -9,7 +9,46 @@ import {
   type AuthMonitor,
   type Laboratory,
   type Monitoring,
+  type MonitoringSchedule,
 } from "@/types/monilab";
+
+function getScheduleBadge(schedule: MonitoringSchedule) {
+  const lab = schedule.laboratory;
+
+  if (lab?.type === "LABORATORY") {
+    return {
+      style: "bg-[var(--coral)] text-[var(--coral-ink)]",
+      label: "Laboratório",
+      name: lab.name,
+      location: lab.location,
+    };
+  }
+
+  if (lab?.type === "REMOTE") {
+    return {
+      style: "bg-[var(--ink)] text-[var(--paper)]",
+      label: "Remoto",
+      name: lab.name,
+      location: null,
+    };
+  }
+
+  if (lab) {
+    return {
+      style: "bg-[var(--teal)] text-[var(--teal-ink)]",
+      label: "Sala",
+      name: lab.name,
+      location: lab.location,
+    };
+  }
+
+  return {
+    style: "bg-[var(--teal)] text-[var(--teal-ink)]",
+    label: "Sala",
+    name: schedule.customLocation ?? "Local não informado",
+    location: null,
+  };
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -121,7 +160,7 @@ export default function DashboardPage() {
   const firstName = monitor.name.split(" ")[0];
 
   return (
-    <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-9 sm:px-8 sm:py-13">
+    <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-9 pb-24 sm:px-8 sm:py-13">
       {/* Cabeçalho do Painel */}
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -159,105 +198,77 @@ export default function DashboardPage() {
             Nenhuma monitoria cadastrada ainda
           </h3>
           <p className="mx-auto mt-2 max-w-[390px] text-sm text-[var(--ink-soft)]">
-            Escolha o dia, o horário e o local da UEFS onde você atende.
+            Escolha os dias, horários e locais da UEFS onde você atende.
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {monitorings.map((monitoring) => {
-            const lab = monitoring.laboratory;
-            const badgeStyle =
-              lab?.type === "LABORATORY"
-                ? "bg-[var(--coral)] text-[var(--coral-ink)]"
-                : lab?.type === "REMOTE"
-                  ? "bg-[var(--ink)] text-[var(--paper)]"
-                  : "bg-[var(--teal)] text-[var(--teal-ink)]";
-            const badgeLabel =
-              lab?.type === "LABORATORY"
-                ? "Laboratório"
-                : lab?.type === "REMOTE"
-                  ? "Remoto"
-                  : "Sala de aula";
+          {monitorings.map((monitoring) => (
+            <article
+              key={monitoring.id}
+              className="flex flex-wrap items-start justify-between gap-4 rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] p-4 transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:p-5"
+            >
+              <div className="min-w-0 flex-1 space-y-3">
+                <h3 className="text-[18px] font-semibold leading-snug text-[var(--ink)]">
+                  {monitoring.subject}
+                </h3>
 
-            return (
-              <article
-                key={monitoring.id}
-                className="flex flex-wrap items-start justify-between gap-4 rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] p-4 transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:p-5"
-              >
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <div>
-                    <h3 className="text-[18px] font-semibold leading-snug text-[var(--ink)]">
-                      {monitoring.subject}
-                    </h3>
-
-                    {lab ? (
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
-                        <span
-                          className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeStyle}`}
-                        >
-                          {badgeLabel}
-                        </span>
-                        <strong className="font-semibold text-[var(--ink)]">
-                          {lab.name}
-                        </strong>
-                        {lab.location && <span>{lab.location}</span>}
-                      </div>
-                    ) : (
-                      monitoring.customLocation && (
-                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
-                          <span className="inline-block whitespace-nowrap rounded-full bg-[var(--teal)] px-2.5 py-0.5 text-xs font-semibold text-[var(--teal-ink)]">
-                            Presencial
-                          </span>
-                          <strong className="font-semibold text-[var(--ink)]">
-                            {monitoring.customLocation}
-                          </strong>
-                        </div>
-                      )
-                    )}
-                  </div>
-
-                  {/* Chips de todos os dias e horários desta monitoria */}
-                  {monitoring.schedules.length === 0 ? (
-                    <p className="text-xs font-medium text-[var(--coral)]">
-                      Sem horários cadastrados — clique em Editar para adicionar.
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {monitoring.schedules.map((schedule) => (
-                        <span
+                {monitoring.schedules.length === 0 ? (
+                  <p className="text-xs font-medium text-[var(--coral)]">
+                    Sem horários cadastrados — clique em Editar para adicionar.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {monitoring.schedules.map((schedule) => {
+                      const place = getScheduleBadge(schedule);
+                      return (
+                        <div
                           key={schedule.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--hl)] px-3 py-1 text-xs font-semibold text-[var(--hl-ink)]"
+                          className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--ink-soft)]"
                         >
-                          <span>{DAY_OF_WEEK_SHORT[schedule.dayOfWeek]}</span>
-                          <span className="opacity-60">·</span>
-                          <span>
-                            {schedule.startTime}–{schedule.endTime}
+                          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--hl)] px-2.5 py-0.5 text-xs font-semibold text-[var(--hl-ink)]">
+                            <span>{DAY_OF_WEEK_SHORT[schedule.dayOfWeek]}</span>
+                            <span className="opacity-60">·</span>
+                            <span>
+                              {schedule.startTime}–{schedule.endTime}
+                            </span>
                           </span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
 
-                <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(monitoring)}
-                    className="cursor-pointer rounded-[7px] border-[1.5px] border-[var(--border)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink-soft)] transition hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(monitoring)}
-                    className="cursor-pointer rounded-[7px] border-[1.5px] border-[var(--border)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink-soft)] transition hover:border-[var(--coral)] hover:text-[var(--coral)]"
-                  >
-                    Excluir
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                          <span
+                            className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${place.style}`}
+                          >
+                            {place.label}
+                          </span>
+
+                          <strong className="font-semibold text-[var(--ink)]">
+                            {place.name}
+                          </strong>
+                          {place.location && <span>{place.location}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(monitoring)}
+                  className="cursor-pointer rounded-[7px] border-[1.5px] border-[var(--border)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink-soft)] transition hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(monitoring)}
+                  className="cursor-pointer rounded-[7px] border-[1.5px] border-[var(--border)] px-3 py-1.5 text-[13px] font-semibold text-[var(--ink-soft)] transition hover:border-[var(--coral)] hover:text-[var(--coral)]"
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 

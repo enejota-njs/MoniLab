@@ -45,16 +45,16 @@ export interface MonitoringSchedule {
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
+  laboratoryId: string | null;
+  customLocation: string | null;
+  laboratory?: Laboratory;
 }
 
 export interface Monitoring {
   id: string;
   subject: string;
-  laboratoryId: string | null;
-  customLocation: string | null;
   monitorId: string;
   createdAt: string;
-  laboratory?: Laboratory;
   monitor?: MonitorSummary;
   schedules: MonitoringSchedule[];
 }

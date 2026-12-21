@@ -15,6 +15,9 @@ interface ScheduleDraft {
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
+  locationMode: "list" | "custom";
+  laboratoryId: string;
+  customLocation: string;
 }
 
 interface MonitoringFormModalProps {
@@ -28,6 +31,9 @@ const DEFAULT_SCHEDULE: ScheduleDraft = {
   dayOfWeek: "MONDAY",
   startTime: "14:00",
   endTime: "16:00",
+  locationMode: "list",
+  laboratoryId: "",
+  customLocation: "",
 };
 
 export function MonitoringFormModal({
@@ -39,23 +45,16 @@ export function MonitoringFormModal({
   const isEdit = initialMonitoring !== null;
 
   const [subject, setSubject] = useState(initialMonitoring?.subject ?? "");
-  const [locationMode, setLocationMode] = useState<"list" | "custom">(
-    initialMonitoring?.customLocation && !initialMonitoring?.laboratoryId
-      ? "custom"
-      : "list",
-  );
-  const [laboratoryId, setLaboratoryId] = useState(
-    initialMonitoring?.laboratoryId ?? "",
-  );
-  const [customLocation, setCustomLocation] = useState(
-    initialMonitoring?.customLocation ?? "",
-  );
   const [schedules, setSchedules] = useState<ScheduleDraft[]>(() => {
     if (initialMonitoring && initialMonitoring.schedules.length > 0) {
       return initialMonitoring.schedules.map((s) => ({
         dayOfWeek: s.dayOfWeek,
         startTime: s.startTime,
         endTime: s.endTime,
+        locationMode:
+          s.customLocation && !s.laboratoryId ? "custom" : "list",
+        laboratoryId: s.laboratoryId ?? "",
+        customLocation: s.customLocation ?? "",
       }));
     }
     return [{ ...DEFAULT_SCHEDULE }];
@@ -81,14 +80,17 @@ export function MonitoringFormModal({
         dayOfWeek: last.dayOfWeek,
         startTime: last.startTime,
         endTime: last.endTime,
+        locationMode: last.locationMode,
+        laboratoryId: last.laboratoryId,
+        customLocation: last.customLocation,
       },
     ]);
   }
 
-  function updateScheduleRow(
+  function updateScheduleRow<K extends keyof ScheduleDraft>(
     index: number,
-    field: keyof ScheduleDraft,
-    value: string,
+    field: K,
+    value: ScheduleDraft[K],
   ) {
     setSchedules((prev) =>
       prev.map((item, idx) =>
@@ -116,10 +118,25 @@ export function MonitoringFormModal({
       return;
     }
 
-    for (const s of schedules) {
+    for (let i = 0; i < schedules.length; i++) {
+      const s = schedules[i];
       if (!s.startTime || !s.endTime || s.startTime >= s.endTime) {
         setError(
-          "Em todos os horários, o início precisa ser anterior ao término.",
+          `No horário #${i + 1}, o início precisa ser anterior ao término.`,
+        );
+        return;
+      }
+
+      if (s.locationMode === "list" && !s.laboratoryId) {
+        setError(
+          `No horário #${i + 1}, escolha um local da lista ou mude para "Digitar outro local".`,
+        );
+        return;
+      }
+
+      if (s.locationMode === "custom" && s.customLocation.trim().length < 2) {
+        setError(
+          `No horário #${i + 1}, digite o nome do local (ex.: MP55, Biblioteca...).`,
         );
         return;
       }
@@ -142,26 +159,19 @@ export function MonitoringFormModal({
       }
     }
 
-    const trimmedCustomLocation = customLocation.trim();
-
-    if (locationMode === "list" && !laboratoryId) {
-      setError("Escolha um local da lista (ou mude para 'Digitar outro local').");
-      return;
-    }
-
-    if (locationMode === "custom" && trimmedCustomLocation.length < 2) {
-      setError("Digite o nome do local (ex.: MP55, Biblioteca...).");
-      return;
-    }
-
     try {
       setSubmitting(true);
 
       const payload = {
         subject: trimmedSubject,
-        laboratoryId: locationMode === "list" ? laboratoryId : null,
-        customLocation: locationMode === "custom" ? trimmedCustomLocation : null,
-        schedules,
+        schedules: schedules.map((s) => ({
+          dayOfWeek: s.dayOfWeek,
+          startTime: s.startTime,
+          endTime: s.endTime,
+          laboratoryId: s.locationMode === "list" ? s.laboratoryId : null,
+          customLocation:
+            s.locationMode === "custom" ? s.customLocation.trim() : null,
+        })),
       };
 
       const saved = isEdit
@@ -198,15 +208,15 @@ export function MonitoringFormModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border-[1.5px] border-[var(--ink)] bg-[var(--white)] p-5 shadow-[6px_6px_0_var(--ink)] sm:max-h-[calc(100vh-40px)] sm:max-w-[600px] sm:rounded-[10px] sm:p-7"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border-[1.5px] border-[var(--ink)] bg-[var(--white)] p-5 shadow-[6px_6px_0_var(--ink)] sm:max-h-[calc(100vh-40px)] sm:max-w-[640px] sm:rounded-[10px] sm:p-7"
       >
         <h2 className="text-2xl font-semibold text-[var(--ink)]">
           {isEdit ? "Editar monitoria" : "Nova monitoria"}
         </h2>
         <p className="mt-1 mb-5 text-sm text-[var(--ink-soft)]">
           {isEdit
-            ? "Altere a disciplina, o local ou os dias e horários."
-            : "Você pode adicionar quantos dias e horários quiser para esta monitoria."}
+            ? "Altere a disciplina, os dias, horários ou locais de cada atendimento."
+            : "Cada dia e horário pode ter seu próprio local (laboratório, sala ou remoto)."}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -222,16 +232,16 @@ export function MonitoringFormModal({
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Ex.: Estruturas de Dados"
+              placeholder="Ex.: Circuitos Elétricos"
               className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
             />
           </div>
 
-          {/* Lista dinâmica de dias e horários */}
-          <div className="space-y-2.5">
+          {/* Lista dinâmica de dias, horários e locais */}
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13.5px] font-semibold text-[var(--ink-soft)]">
-                Dias e horários ({schedules.length})
+                Dias, horários e locais ({schedules.length})
               </span>
               <button
                 type="button"
@@ -242,13 +252,28 @@ export function MonitoringFormModal({
               </button>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {schedules.map((schedule, index) => (
                 <div
                   key={index}
-                  className="rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--paper)] p-3"
+                  className="space-y-3 rounded-lg border-[1.5px] border-[var(--border)] bg-[var(--paper)] p-3.5"
                 >
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[var(--ink-soft)]">
+                      Horário #{index + 1}
+                    </span>
+                    {schedules.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeScheduleRow(index)}
+                        className="cursor-pointer text-xs font-semibold text-[var(--coral)] underline underline-offset-2"
+                      >
+                        Remover
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1.4fr_1fr_1fr]">
                     <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
                       <label
                         htmlFor={`f-day-${index}`}
@@ -311,77 +336,80 @@ export function MonitoringFormModal({
                         className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--white)] px-2.5 py-2 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
                       />
                     </div>
+                  </div>
 
-                    {schedules.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeScheduleRow(index)}
-                        title="Remover este horário"
-                        className="col-span-2 cursor-pointer rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--white)] px-3 py-2 text-xs font-semibold text-[var(--ink-soft)] transition hover:border-[var(--coral)] hover:text-[var(--coral)] sm:col-span-1"
-                      >
-                        Remover
-                      </button>
+                  {/* Local deste horário específico */}
+                  <div className="flex flex-col gap-2 border-t border-[var(--paper-line)] pt-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--ink-soft)]">
+                        Local deste horário
+                      </span>
+                      <div className="inline-flex overflow-hidden rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--white)] text-[11.5px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateScheduleRow(index, "locationMode", "list")
+                          }
+                          className={`cursor-pointer px-2.5 py-1 font-semibold transition ${
+                            schedule.locationMode === "list"
+                              ? "bg-[var(--ink)] text-[var(--paper)]"
+                              : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          Escolher da lista
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateScheduleRow(index, "locationMode", "custom")
+                          }
+                          className={`cursor-pointer border-l-[1.5px] border-[var(--ink)] px-2.5 py-1 font-semibold transition ${
+                            schedule.locationMode === "custom"
+                              ? "bg-[var(--ink)] text-[var(--paper)]"
+                              : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                          }`}
+                        >
+                          Digitar outro local
+                        </button>
+                      </div>
+                    </div>
+
+                    {schedule.locationMode === "list" ? (
+                      <LocationPicker
+                        laboratories={laboratories}
+                        selectedId={schedule.laboratoryId}
+                        onSelect={(id) =>
+                          updateScheduleRow(index, "laboratoryId", id)
+                        }
+                        hasError={Boolean(error && !schedule.laboratoryId)}
+                      />
+                    ) : (
+                      <div className="space-y-1">
+                        <input
+                          id={`f-custom-location-${index}`}
+                          type="text"
+                          maxLength={120}
+                          value={schedule.customLocation}
+                          onChange={(e) =>
+                            updateScheduleRow(
+                              index,
+                              "customLocation",
+                              e.target.value,
+                            )
+                          }
+                          placeholder="Ex.: MP51C, MP55, Biblioteca…"
+                          className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--white)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
+                        />
+                        <p className="text-[11.5px] text-[var(--ink-soft)]">
+                          Fica salvo apenas neste horário (não altera a lista
+                          oficial).
+                        </p>
+                      </div>
                     )}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13.5px] font-semibold text-[var(--ink-soft)]">
-                Local
-              </span>
-              <div className="inline-flex overflow-hidden rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--paper)] text-xs">
-                <button
-                  type="button"
-                  onClick={() => setLocationMode("list")}
-                  className={`cursor-pointer px-3 py-1 font-semibold transition ${
-                    locationMode === "list"
-                      ? "bg-[var(--ink)] text-[var(--paper)]"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  Escolher da lista
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLocationMode("custom")}
-                  className={`cursor-pointer border-l-[1.5px] border-[var(--ink)] px-3 py-1 font-semibold transition ${
-                    locationMode === "custom"
-                      ? "bg-[var(--ink)] text-[var(--paper)]"
-                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  Digitar outro local
-                </button>
-              </div>
-            </div>
-
-            {locationMode === "list" ? (
-              <LocationPicker
-                laboratories={laboratories}
-                selectedId={laboratoryId}
-                onSelect={setLaboratoryId}
-                hasError={Boolean(error && !laboratoryId)}
-              />
-            ) : (
-              <div className="space-y-1">
-                <input
-                  id="f-custom-location"
-                  type="text"
-                  maxLength={120}
-                  value={customLocation}
-                  onChange={(e) => setCustomLocation(e.target.value)}
-                  placeholder="Ex.: MP55, Biblioteca Central, Módulo 4…"
-                  className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
-                />
-                <p className="text-xs text-[var(--ink-soft)]">
-                  Este local aparece apenas nesta monitoria (não altera a lista oficial).
-                </p>
-              </div>
-            )}
           </div>
 
           {error && (

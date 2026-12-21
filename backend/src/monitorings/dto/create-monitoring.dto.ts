@@ -3,9 +3,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsNotEmpty,
-  IsOptional,
   IsString,
-  IsUUID,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -16,16 +14,6 @@ export class CreateMonitoringDto {
   @IsNotEmpty({ message: 'A disciplina é obrigatória.' })
   @MaxLength(120)
   subject: string;
-
-  @IsOptional()
-  @IsUUID('4', { message: 'O laboratório informado é inválido.' })
-  laboratoryId?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty({ message: 'O local personalizado não pode ficar vazio.' })
-  @MaxLength(120)
-  customLocation?: string | null;
 
   @IsArray({ message: 'Os horários devem ser enviados em uma lista.' })
   @ArrayMinSize(1, {

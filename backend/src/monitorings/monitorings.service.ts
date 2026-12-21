@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { LaboratoriesService } from '../laboratories/laboratories.service.js';
 import { CreateMonitoringDto } from './dto/create-monitoring.dto.js';
 import { MonitoringScheduleDto } from './dto/monitoring-schedule.dto.js';
@@ -18,6 +18,14 @@ import { DayOfWeek } from './enums/day-of-week.enum.js';
 export interface ListMonitoringsFilters {
   laboratoryId?: string;
   dayOfWeek?: DayOfWeek;
+}
+
+interface ResolvedSchedule {
+  dayOfWeek: DayOfWeek;
+  startTime: string;
+  endTime: string;
+  laboratoryId: string | null;
+  customLocation: string | null;
 }
 
 const DAY_ORDER: DayOfWeek[] = [
@@ -41,24 +49,24 @@ export class MonitoringsService {
   ) {}
 
   async create(monitorId: string, dto: CreateMonitoringDto) {
-    this.validateSchedules(dto.schedules);
-    await this.validateNoConflictWithOtherMonitorings(monitorId, dto.schedules);
-
-    const location = await this.resolveLocation(
-      dto.laboratoryId,
-      dto.customLocation,
+    const resolvedSchedules = await this.validateAndResolveSchedules(
+      dto.schedules,
+    );
+    await this.validateNoConflictWithOtherMonitorings(
+      monitorId,
+      resolvedSchedules,
     );
 
     const monitoring = this.monitoringsRepository.create({
       subject: dto.subject.trim(),
-      laboratoryId: location.laboratoryId,
-      customLocation: location.customLocation,
       monitorId,
-      schedules: dto.schedules.map((s) =>
+      schedules: resolvedSchedules.map((s) =>
         this.schedulesRepository.create({
           dayOfWeek: s.dayOfWeek,
           startTime: s.startTime,
           endTime: s.endTime,
+          laboratoryId: s.laboratoryId,
+          customLocation: s.customLocation,
         }),
       ),
     });
@@ -68,29 +76,35 @@ export class MonitoringsService {
   }
 
   async findAll(filters?: ListMonitoringsFilters) {
-    const where: FindOptionsWhere<Monitoring> = {};
-
-    if (filters?.laboratoryId) {
-      where.laboratoryId = filters.laboratoryId;
-    }
-
     const monitorings = await this.monitoringsRepository.find({
-      where,
       relations: {
-        laboratory: true,
         monitor: true,
-        schedules: true,
+        schedules: {
+          laboratory: true,
+        },
       },
       order: {
         createdAt: 'DESC',
       },
     });
 
-    const filtered = filters?.dayOfWeek
-      ? monitorings.filter((m) =>
-          m.schedules.some((s) => s.dayOfWeek === filters.dayOfWeek),
-        )
-      : monitorings;
+    const filtered = monitorings.filter((m) => {
+      if (
+        filters?.laboratoryId &&
+        !m.schedules.some((s) => s.laboratoryId === filters.laboratoryId)
+      ) {
+        return false;
+      }
+
+      if (
+        filters?.dayOfWeek &&
+        !m.schedules.some((s) => s.dayOfWeek === filters.dayOfWeek)
+      ) {
+        return false;
+      }
+
+      return true;
+    });
 
     return filtered.map((monitoring) => this.formatMonitoring(monitoring));
   }
@@ -99,9 +113,10 @@ export class MonitoringsService {
     const monitorings = await this.monitoringsRepository.find({
       where: { monitorId },
       relations: {
-        laboratory: true,
         monitor: true,
-        schedules: true,
+        schedules: {
+          laboratory: true,
+        },
       },
       order: {
         createdAt: 'DESC',
@@ -120,20 +135,13 @@ export class MonitoringsService {
       );
     }
 
-    if (dto.laboratoryId !== undefined || dto.customLocation !== undefined) {
-      const location = await this.resolveLocation(
-        dto.laboratoryId,
-        dto.customLocation,
-      );
-      monitoring.laboratoryId = location.laboratoryId;
-      monitoring.customLocation = location.customLocation;
-    }
+    let resolvedSchedules: ResolvedSchedule[] | null = null;
 
     if (dto.schedules) {
-      this.validateSchedules(dto.schedules);
+      resolvedSchedules = await this.validateAndResolveSchedules(dto.schedules);
       await this.validateNoConflictWithOtherMonitorings(
         monitorId,
-        dto.schedules,
+        resolvedSchedules,
         monitoring.id,
       );
     }
@@ -142,14 +150,16 @@ export class MonitoringsService {
 
     await this.monitoringsRepository.save(monitoring);
 
-    if (dto.schedules) {
+    if (resolvedSchedules) {
       await this.schedulesRepository.delete({ monitoringId: monitoring.id });
 
-      const nextSchedules = dto.schedules.map((s) =>
+      const nextSchedules = resolvedSchedules.map((s) =>
         this.schedulesRepository.create({
           dayOfWeek: s.dayOfWeek,
           startTime: s.startTime,
           endTime: s.endTime,
+          laboratoryId: s.laboratoryId,
+          customLocation: s.customLocation,
           monitoringId: monitoring.id,
         }),
       );
@@ -172,7 +182,9 @@ export class MonitoringsService {
     await this.monitoringsRepository.remove(monitoring);
   }
 
-  private validateSchedules(schedules: MonitoringScheduleDto[]) {
+  private async validateAndResolveSchedules(
+    schedules: MonitoringScheduleDto[],
+  ): Promise<ResolvedSchedule[]> {
     for (const schedule of schedules) {
       if (schedule.startTime >= schedule.endTime) {
         throw new BadRequestException(
@@ -196,56 +208,69 @@ export class MonitoringsService {
         }
       }
     }
-  }
 
-  private async resolveLocation(
-    laboratoryId?: string | null,
-    customLocation?: string | null,
-  ): Promise<{ laboratoryId: string | null; customLocation: string | null }> {
-    const cleanLabId = laboratoryId ?? null;
-    const cleanCustom = customLocation?.trim() || null;
+    const resolved: ResolvedSchedule[] = [];
+    const labIdsToVerify = new Set<string>();
 
-    if ((cleanLabId && cleanCustom) || (!cleanLabId && !cleanCustom)) {
-      throw new BadRequestException(
-        'Escolha um local da lista ou digite um local personalizado.',
-      );
+    for (const schedule of schedules) {
+      const cleanLabId = schedule.laboratoryId ?? null;
+      const cleanCustom = schedule.customLocation?.trim() || null;
+
+      if ((cleanLabId && cleanCustom) || (!cleanLabId && !cleanCustom)) {
+        throw new BadRequestException(
+          'Em cada horário, escolha um local da lista ou digite um local personalizado.',
+        );
+      }
+
+      if (cleanLabId) {
+        labIdsToVerify.add(cleanLabId);
+      }
+
+      resolved.push({
+        dayOfWeek: schedule.dayOfWeek,
+        startTime: schedule.startTime,
+        endTime: schedule.endTime,
+        laboratoryId: cleanLabId,
+        customLocation: cleanCustom,
+      });
     }
 
-    if (cleanLabId) {
-      await this.laboratoriesService.findOne(cleanLabId);
+    for (const labId of labIdsToVerify) {
+      await this.laboratoriesService.findOne(labId);
     }
 
-    return {
-      laboratoryId: cleanLabId,
-      customLocation: cleanCustom,
-    };
+    return resolved;
   }
 
   private async validateNoConflictWithOtherMonitorings(
     monitorId: string,
-    schedules: MonitoringScheduleDto[],
+    schedules: ResolvedSchedule[],
     excludeMonitoringId?: string,
   ) {
     const existingMonitorings = await this.monitoringsRepository.find({
-        where: {monitorId},
-        relations: {schedules: true},
+      where: { monitorId },
+      relations: { schedules: true },
     });
 
     for (const existing of existingMonitorings) {
-        if (excludeMonitoringId && existing.id === excludeMonitoringId) {
-            continue;
-        }
-        
-        for (const existingSchedule of existing.schedules ?? []) {
-            for (const newSchedule of schedules) {
-                const sameDay = existingSchedule.dayOfWeek === newSchedule.dayOfWeek;
-                const overlaps = newSchedule.startTime < existingSchedule.endTime && existingSchedule.startTime < newSchedule.endTime;
+      if (excludeMonitoringId && existing.id === excludeMonitoringId) {
+        continue;
+      }
 
-                if (sameDay && overlaps) {
-                    throw new ConflictException(`Você já possui a monitoria "${existing.subject}" nesse mesmo dia e horário (${existingSchedule.startTime}–${existingSchedule.endTime}).`,);
-                }
-            }
+      for (const existingSchedule of existing.schedules ?? []) {
+        for (const newSchedule of schedules) {
+          const sameDay = existingSchedule.dayOfWeek === newSchedule.dayOfWeek;
+          const overlaps =
+            newSchedule.startTime < existingSchedule.endTime &&
+            existingSchedule.startTime < newSchedule.endTime;
+
+          if (sameDay && overlaps) {
+            throw new ConflictException(
+              `Você já possui a monitoria "${existing.subject}" nesse mesmo dia e horário (${existingSchedule.startTime}–${existingSchedule.endTime}).`,
+            );
+          }
         }
+      }
     }
   }
 
@@ -265,9 +290,10 @@ export class MonitoringsService {
     const monitoring = await this.monitoringsRepository.findOne({
       where: { id },
       relations: {
-        laboratory: true,
         monitor: true,
-        schedules: true,
+        schedules: {
+          laboratory: true,
+        },
       },
     });
 
@@ -288,19 +314,8 @@ export class MonitoringsService {
     return {
       id: monitoring.id,
       subject: monitoring.subject,
-      laboratoryId: monitoring.laboratoryId,
-      customLocation: monitoring.customLocation,
       monitorId: monitoring.monitorId,
       createdAt: monitoring.createdAt,
-      laboratory: monitoring.laboratory
-        ? {
-            id: monitoring.laboratory.id,
-            name: monitoring.laboratory.name,
-            location: monitoring.laboratory.location,
-            type: monitoring.laboratory.type,
-            university: monitoring.laboratory.university,
-          }
-        : undefined,
       monitor: monitoring.monitor
         ? {
             id: monitoring.monitor.id,
@@ -312,6 +327,17 @@ export class MonitoringsService {
         dayOfWeek: s.dayOfWeek,
         startTime: s.startTime,
         endTime: s.endTime,
+        laboratoryId: s.laboratoryId,
+        customLocation: s.customLocation,
+        laboratory: s.laboratory
+          ? {
+              id: s.laboratory.id,
+              name: s.laboratory.name,
+              location: s.laboratory.location,
+              type: s.laboratory.type,
+              university: s.laboratory.university,
+            }
+          : undefined,
       })),
     };
   }

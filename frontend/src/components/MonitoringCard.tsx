@@ -14,7 +14,7 @@ export function MonitoringCard({
   subtitle,
   actions,
 }: MonitoringCardProps) {
-  const lab = monitoring.laboratory;
+  const lab = schedule.laboratory;
 
   const badgeStyle =
     lab?.type === "LABORATORY"
@@ -28,7 +28,7 @@ export function MonitoringCard({
       ? "Laboratório"
       : lab?.type === "REMOTE"
         ? "Remoto"
-        : "Sala de aula";
+        : "Sala";
 
   return (
     <article className="mb-3 flex flex-wrap items-stretch gap-4 overflow-hidden rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:gap-5">
@@ -58,13 +58,13 @@ export function MonitoringCard({
             {lab.location && <span>{lab.location}</span>}
           </div>
         ) : (
-          monitoring.customLocation && (
+          schedule.customLocation && (
             <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
               <span className="inline-block whitespace-nowrap rounded-full bg-[var(--teal)] px-2.5 py-0.5 text-xs font-semibold text-[var(--teal-ink)]">
-                Presencial
+                Sala
               </span>
               <strong className="font-semibold text-[var(--ink)]">
-                {monitoring.customLocation}
+                {schedule.customLocation}
               </strong>
             </div>
           )

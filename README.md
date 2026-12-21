@@ -91,7 +91,7 @@ monilab/
 erDiagram
     MONITORS ||--o{ MONITORINGS : "cadastra"
     MONITORS ||--o{ VERIFICATION_CODES : "recebe"
-    LABORATORIES ||--o{ MONITORINGS : "recebe"
+    LABORATORIES ||--o{ MONITORING_SCHEDULES : "recebe"
     MONITORINGS ||--|{ MONITORING_SCHEDULES : "possui"
 
     MONITORS {
@@ -117,7 +117,7 @@ erDiagram
         uuid id PK
         varchar name
         varchar location "nullable"
-        varchar type "LABORATORY | CLASSROOM"
+        varchar type "LABORATORY | CLASSROOM | REMOTE"
         varchar university "UEFS"
         timestamp created_at
     }
@@ -126,7 +126,6 @@ erDiagram
         uuid id PK
         varchar subject
         uuid monitor_id FK
-        uuid laboratory_id FK
         timestamp created_at
     }
 
@@ -135,6 +134,8 @@ erDiagram
         varchar day_of_week "MONDAY..SUNDAY"
         varchar start_time "HH:mm"
         varchar end_time "HH:mm"
+        uuid laboratory_id FK "nullable"
+        varchar custom_location "nullable"
         uuid monitoring_id FK
     }
 ```

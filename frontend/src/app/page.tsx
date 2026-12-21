@@ -82,7 +82,7 @@ export default function HomePage() {
       .filter(({ monitoring, schedule }) => {
         if (selectedDay && schedule.dayOfWeek !== selectedDay) return false;
 
-        const isRemote = monitoring.laboratory?.type === "REMOTE";
+        const isRemote = schedule.laboratory?.type === "REMOTE";
         if (selectedModality === "REMOTE" && !isRemote) return false;
         if (selectedModality === "IN_PERSON" && isRemote) return false;
 
@@ -91,9 +91,9 @@ export default function HomePage() {
             [
               monitoring.subject,
               monitoring.monitor?.name ?? "",
-              monitoring.laboratory?.name ?? "",
-              monitoring.laboratory?.location ?? "",
-              monitoring.customLocation ?? "",
+              schedule.laboratory?.name ?? "",
+              schedule.laboratory?.location ?? "",
+              schedule.customLocation ?? "",
             ].join(" "),
           );
           if (!haystack.includes(query)) return false;
