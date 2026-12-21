@@ -14,8 +14,18 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly transporter: Transporter | null;
   private readonly fromAddress: string;
+  private readonly brevoApiKey: string | undefined;
+  private readonly brevoSenderEmail: string | undefined;
+  private readonly brevoSenderName: string;
 
   constructor(private readonly configService: ConfigService) {
+    this.brevoApiKey = this.configService.get<string>('BREVO_API_KEY');
+    this.brevoSenderEmail =
+      this.configService.get<string>('BREVO_SENDER_EMAIL') ??
+      this.configService.get<string>('SMTP_USER');
+    this.brevoSenderName =
+      this.configService.get<string>('BREVO_SENDER_NAME') ?? 'MoniLab UEFS';
+
     const host = this.configService.get<string>('SMTP_HOST');
     const port = Number(this.configService.get<string>('SMTP_PORT') ?? 587);
     const user = this.configService.get<string>('SMTP_USER');
@@ -26,17 +36,24 @@ export class MailService {
       user ??
       'MoniLab UEFS <no-reply@monilab.local>';
 
-    if (host && user && pass) {
+    if (this.brevoApiKey && this.brevoSenderEmail) {
+      this.transporter = null;
+      this.logger.log('Envio de e-mail configurado via API HTTPS do Brevo.');
+    } else if (host && user && pass) {
+      const ignoreTlsErrors =
+        this.configService.get<string>('SMTP_IGNORE_TLS_ERRORS') === 'true';
+
       this.transporter = nodemailer.createTransport({
         host,
         port,
         secure: port === 465,
         auth: { user, pass },
+        ...(ignoreTlsErrors ? { tls: { rejectUnauthorized: false } } : {}),
       });
     } else {
       this.transporter = null;
       this.logger.warn(
-        'SMTP não configurado no .env — os códigos serão exibidos no terminal.',
+        'Nenhum provedor de e-mail configurado — os códigos serão exibidos no terminal.',
       );
     }
   }
@@ -55,6 +72,8 @@ export class MailService {
       ? 'Use o código abaixo para confirmar seu cadastro de monitor na UEFS:'
       : 'Recebemos um pedido para redefinir sua senha. Use o código abaixo:';
 
+    const text = `${title}\n\nOlá, ${name}!\n${intro}\n\nCódigo: ${code}\n\nExpira em 15 minutos.`;
+
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #F4F1E9; border: 2px solid #1B2038; border-radius: 10px; color: #1B2038;">
         <h2 style="margin-top: 0;">${title}</h2>
@@ -69,6 +88,35 @@ export class MailService {
       </div>
     `;
 
+    if (this.brevoApiKey && this.brevoSenderEmail) {
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+          'api-key': this.brevoApiKey,
+        },
+        body: JSON.stringify({
+          sender: {
+            name: this.brevoSenderName,
+            email: this.brevoSenderEmail,
+          },
+          to: [{ email: to, name }],
+          subject,
+          htmlContent: html,
+          textContent: text,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        this.logger.error(`Erro ao enviar e-mail via Brevo: ${errorBody}`);
+        throw new Error('Não foi possível enviar o e-mail de verificação.');
+      }
+
+      return;
+    }
+
     if (!this.transporter) {
       this.logger.log(`[DEV MAIL] Para: ${to} | ${subject} | CÓDIGO: ${code}`);
       return;
@@ -78,7 +126,7 @@ export class MailService {
       from: this.fromAddress,
       to,
       subject,
-      text: `${title}\n\nOlá, ${name}!\n${intro}\n\nCódigo: ${code}\n\nExpira em 15 minutos.`,
+      text,
       html,
     });
   }
