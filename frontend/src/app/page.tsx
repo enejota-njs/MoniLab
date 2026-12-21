@@ -123,7 +123,7 @@ export default function HomePage() {
         </h1>
         <p className="mt-3 text-base text-[var(--ink-soft)] sm:text-[17px]">
           Consulte os horários semanais de monitoria nos laboratórios e salas da
-          UEFS. Sem cadastro, sem complicação.
+          UEFS.
         </p>
       </section>
 

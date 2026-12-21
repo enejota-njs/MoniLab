@@ -295,7 +295,7 @@ export default function LoginPage() {
     },
     register: {
       h1: "Criar conta de monitor",
-      sub: "Enviaremos um código de 6 dígitos para confirmar seu e-mail.",
+      sub: "Crie sua conta para cadastrar e gerenciar seus horários de monitoria.",
     },
     verify: {
       h1: "Confirmar e-mail",
@@ -515,7 +515,7 @@ export default function LoginPage() {
               disabled={submitting}
               className="w-full cursor-pointer rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--hl)] px-5 py-3 text-[15px] font-semibold text-[var(--hl-ink)] shadow-[3px_3px_0_var(--ink)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Enviando código…" : "Criar conta e enviar código"}
+              {submitting ? "Criando conta…" : "Criar conta"}
             </button>
           </form>
         )}
@@ -631,7 +631,7 @@ export default function LoginPage() {
                 onClick={() => goToView("login")}
                 className="cursor-pointer font-semibold text-[var(--ink-soft)] underline underline-offset-2 hover:text-[var(--ink)]"
               >
-                Lembrei a senha — voltar ao login
+                Voltar ao login
               </button>
             </div>
           </form>

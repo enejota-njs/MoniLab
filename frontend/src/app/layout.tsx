@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MoniLab — Monitorias da UEFS",
+  title: "MoniLab",
   description:
     "Consulte os horários semanais de monitoria nos laboratórios e salas da UEFS.",
 };
