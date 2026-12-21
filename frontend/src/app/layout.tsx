@@ -1,7 +1,8 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
-import { Topbar } from "@/components/Topbar"
+import { Topbar } from "@/components/Topbar";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -29,7 +30,11 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${fraunces.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><Topbar />{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Topbar />
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
