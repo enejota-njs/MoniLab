@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 import { apiFetch, getStoredToken, saveToken } from "@/lib/api";
 import type {
   AuthMonitor,
@@ -395,14 +396,12 @@ export default function LoginPage() {
                   Esqueci minha senha
                 </button>
               </div>
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Sua senha"
-                className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
               />
             </div>
 
@@ -490,14 +489,12 @@ export default function LoginPage() {
               >
                 Senha
               </label>
-              <input
+              <PasswordInput
                 id="reg-password"
-                type="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Mínimo de 6 caracteres"
-                className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
               />
             </div>
 
@@ -674,14 +671,12 @@ export default function LoginPage() {
               >
                 Nova senha
               </label>
-              <input
+              <PasswordInput
                 id="reset-new-password"
-                type="password"
                 autoComplete="new-password"
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={setNewPassword}
                 placeholder="Mínimo de 6 caracteres"
-                className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
               />
             </div>
 
@@ -692,14 +687,12 @@ export default function LoginPage() {
               >
                 Confirmar nova senha
               </label>
-              <input
+              <PasswordInput
                 id="reset-confirm-password"
-                type="password"
                 autoComplete="new-password"
                 value={confirmNewPassword}
-                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                onChange={setConfirmNewPassword}
                 placeholder="Repita a nova senha"
-                className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
               />
             </div>
 
