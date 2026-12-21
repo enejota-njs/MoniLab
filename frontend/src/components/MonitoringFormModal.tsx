@@ -39,8 +39,16 @@ export function MonitoringFormModal({
   const isEdit = initialMonitoring !== null;
 
   const [subject, setSubject] = useState(initialMonitoring?.subject ?? "");
+  const [locationMode, setLocationMode] = useState<"list" | "custom">(
+    initialMonitoring?.customLocation && !initialMonitoring?.laboratoryId
+      ? "custom"
+      : "list",
+  );
   const [laboratoryId, setLaboratoryId] = useState(
     initialMonitoring?.laboratoryId ?? "",
+  );
+  const [customLocation, setCustomLocation] = useState(
+    initialMonitoring?.customLocation ?? "",
   );
   const [schedules, setSchedules] = useState<ScheduleDraft[]>(() => {
     if (initialMonitoring && initialMonitoring.schedules.length > 0) {
@@ -134,8 +142,15 @@ export function MonitoringFormModal({
       }
     }
 
-    if (!laboratoryId) {
-      setError("Escolha um laboratório ou sala da lista.");
+    const trimmedCustomLocation = customLocation.trim();
+
+    if (locationMode === "list" && !laboratoryId) {
+      setError("Escolha um local da lista (ou mude para 'Digitar outro local').");
+      return;
+    }
+
+    if (locationMode === "custom" && trimmedCustomLocation.length < 2) {
+      setError("Digite o nome do local (ex.: MP55, Biblioteca...).");
       return;
     }
 
@@ -144,7 +159,8 @@ export function MonitoringFormModal({
 
       const payload = {
         subject: trimmedSubject,
-        laboratoryId,
+        laboratoryId: locationMode === "list" ? laboratoryId : null,
+        customLocation: locationMode === "custom" ? trimmedCustomLocation : null,
         schedules,
       };
 
@@ -312,16 +328,60 @@ export function MonitoringFormModal({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[13.5px] font-semibold text-[var(--ink-soft)]">
-              Local
-            </span>
-            <LocationPicker
-              laboratories={laboratories}
-              selectedId={laboratoryId}
-              onSelect={setLaboratoryId}
-              hasError={Boolean(error && !laboratoryId)}
-            />
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13.5px] font-semibold text-[var(--ink-soft)]">
+                Local
+              </span>
+              <div className="inline-flex overflow-hidden rounded-full border-[1.5px] border-[var(--ink)] bg-[var(--paper)] text-xs">
+                <button
+                  type="button"
+                  onClick={() => setLocationMode("list")}
+                  className={`cursor-pointer px-3 py-1 font-semibold transition ${
+                    locationMode === "list"
+                      ? "bg-[var(--ink)] text-[var(--paper)]"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  Escolher da lista
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocationMode("custom")}
+                  className={`cursor-pointer border-l-[1.5px] border-[var(--ink)] px-3 py-1 font-semibold transition ${
+                    locationMode === "custom"
+                      ? "bg-[var(--ink)] text-[var(--paper)]"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  Digitar outro local
+                </button>
+              </div>
+            </div>
+
+            {locationMode === "list" ? (
+              <LocationPicker
+                laboratories={laboratories}
+                selectedId={laboratoryId}
+                onSelect={setLaboratoryId}
+                hasError={Boolean(error && !laboratoryId)}
+              />
+            ) : (
+              <div className="space-y-1">
+                <input
+                  id="f-custom-location"
+                  type="text"
+                  maxLength={120}
+                  value={customLocation}
+                  onChange={(e) => setCustomLocation(e.target.value)}
+                  placeholder="Ex.: MP55, Biblioteca Central, Módulo 4…"
+                  className="w-full rounded-[7px] border-[1.5px] border-[var(--border)] bg-[var(--paper)] px-3 py-2.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--hl-ink)]"
+                />
+                <p className="text-xs text-[var(--ink-soft)]">
+                  Este local aparece apenas nesta monitoria (não altera a lista oficial).
+                </p>
+              </div>
+            )}
           </div>
 
           {error && (

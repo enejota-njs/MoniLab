@@ -28,6 +28,12 @@ async function seedLaboratories() {
   const classroomsData = await loadJson('uefs-classrooms.json');
 
   const itemsToSeed = [
+    {
+      name: 'Remoto (Online)',
+      location: null,
+      type: LaboratoryType.REMOTE,
+      university: UNIVERSITY,
+    },
     ...laboratoriesData.map((item) => ({
       name: item.name,
       location: item.location ?? null,

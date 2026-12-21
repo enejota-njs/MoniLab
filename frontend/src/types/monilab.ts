@@ -1,4 +1,4 @@
-export type LaboratoryType = 'LABORATORY' | 'CLASSROOM';
+export type LaboratoryType = 'LABORATORY' | 'CLASSROOM' | 'REMOTE';
 
 export type DayOfWeek =
   | 'MONDAY'
@@ -50,7 +50,8 @@ export interface MonitoringSchedule {
 export interface Monitoring {
   id: string;
   subject: string;
-  laboratoryId: string;
+  laboratoryId: string | null;
+  customLocation: string | null;
   monitorId: string;
   createdAt: string;
   laboratory?: Laboratory;

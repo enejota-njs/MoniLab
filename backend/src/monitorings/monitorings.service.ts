@@ -43,11 +43,16 @@ export class MonitoringsService {
   async create(monitorId: string, dto: CreateMonitoringDto) {
     this.validateSchedules(dto.schedules);
     await this.validateNoConflictWithOtherMonitorings(monitorId, dto.schedules);
-    await this.laboratoriesService.findOne(dto.laboratoryId);
+
+    const location = await this.resolveLocation(
+      dto.laboratoryId,
+      dto.customLocation,
+    );
 
     const monitoring = this.monitoringsRepository.create({
       subject: dto.subject.trim(),
-      laboratoryId: dto.laboratoryId,
+      laboratoryId: location.laboratoryId,
+      customLocation: location.customLocation,
       monitorId,
       schedules: dto.schedules.map((s) =>
         this.schedulesRepository.create({
@@ -115,8 +120,13 @@ export class MonitoringsService {
       );
     }
 
-    if (dto.laboratoryId) {
-      await this.laboratoriesService.findOne(dto.laboratoryId);
+    if (dto.laboratoryId !== undefined || dto.customLocation !== undefined) {
+      const location = await this.resolveLocation(
+        dto.laboratoryId,
+        dto.customLocation,
+      );
+      monitoring.laboratoryId = location.laboratoryId;
+      monitoring.customLocation = location.customLocation;
     }
 
     if (dto.schedules) {
@@ -129,7 +139,6 @@ export class MonitoringsService {
     }
 
     monitoring.subject = dto.subject ? dto.subject.trim() : monitoring.subject;
-    monitoring.laboratoryId = dto.laboratoryId ?? monitoring.laboratoryId;
 
     await this.monitoringsRepository.save(monitoring);
 
@@ -187,6 +196,29 @@ export class MonitoringsService {
         }
       }
     }
+  }
+
+  private async resolveLocation(
+    laboratoryId?: string | null,
+    customLocation?: string | null,
+  ): Promise<{ laboratoryId: string | null; customLocation: string | null }> {
+    const cleanLabId = laboratoryId ?? null;
+    const cleanCustom = customLocation?.trim() || null;
+
+    if ((cleanLabId && cleanCustom) || (!cleanLabId && !cleanCustom)) {
+      throw new BadRequestException(
+        'Escolha um local da lista ou digite um local personalizado.',
+      );
+    }
+
+    if (cleanLabId) {
+      await this.laboratoriesService.findOne(cleanLabId);
+    }
+
+    return {
+      laboratoryId: cleanLabId,
+      customLocation: cleanCustom,
+    };
   }
 
   private async validateNoConflictWithOtherMonitorings(
@@ -257,6 +289,7 @@ export class MonitoringsService {
       id: monitoring.id,
       subject: monitoring.subject,
       laboratoryId: monitoring.laboratoryId,
+      customLocation: monitoring.customLocation,
       monitorId: monitoring.monitorId,
       createdAt: monitoring.createdAt,
       laboratory: monitoring.laboratory

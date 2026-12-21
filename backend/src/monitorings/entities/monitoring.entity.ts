@@ -27,12 +27,20 @@ export class Monitoring {
   @JoinColumn({ name: 'monitor_id' })
   monitor: Monitor;
 
-  @Column({ name: 'laboratory_id', type: 'uuid' })
-  laboratoryId: string;
+  @Column({ name: 'laboratory_id', type: 'uuid', nullable: true })
+  laboratoryId: string | null;
 
-  @ManyToOne(() => Laboratory, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Laboratory, { onDelete: 'RESTRICT', nullable: true })
   @JoinColumn({ name: 'laboratory_id' })
-  laboratory: Laboratory;
+  laboratory: Laboratory | null;
+
+  @Column({
+    name: 'custom_location',
+    type: 'varchar',
+    length: 120,
+    nullable: true,
+  })
+  customLocation: string | null;
 
   @OneToMany(() => MonitoringSchedule, (schedule) => schedule.monitoring, {
     cascade: true,

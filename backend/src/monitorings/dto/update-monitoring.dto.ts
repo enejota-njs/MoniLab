@@ -20,7 +20,13 @@ export class UpdateMonitoringDto {
 
   @IsOptional()
   @IsUUID('4', { message: 'O laboratório informado é inválido.' })
-  laboratoryId?: string;
+  laboratoryId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: 'O local personalizado não pode ficar vazio.' })
+  @MaxLength(120)
+  customLocation?: string | null;
 
   @IsOptional()
   @IsArray({ message: 'Os horários devem ser enviados em uma lista.' })

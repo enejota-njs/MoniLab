@@ -7,10 +7,11 @@ import {
   DAY_OF_WEEK_LABELS,
   DAYS_OF_WEEK_ORDER,
   type DayOfWeek,
-  type LaboratoryType,
   type Monitoring,
   type MonitoringSchedule,
 } from "@/types/monilab";
+
+type ModalityFilter = "" | "IN_PERSON" | "REMOTE";
 
 const JS_DAY_TO_ENUM: DayOfWeek[] = [
   "SUNDAY",
@@ -41,7 +42,7 @@ export default function HomePage() {
 
   const [search, setSearch] = useState("");
   const [selectedDay, setSelectedDay] = useState<"" | DayOfWeek>("");
-  const [selectedType, setSelectedType] = useState<"" | LaboratoryType>("");
+  const [selectedModality, setSelectedModality] = useState<ModalityFilter>("");
   const [todayDay, setTodayDay] = useState<DayOfWeek | null>(null);
 
   useEffect(() => {
@@ -80,9 +81,10 @@ export default function HomePage() {
     return entries
       .filter(({ monitoring, schedule }) => {
         if (selectedDay && schedule.dayOfWeek !== selectedDay) return false;
-        if (selectedType && monitoring.laboratory?.type !== selectedType) {
-          return false;
-        }
+
+        const isRemote = monitoring.laboratory?.type === "REMOTE";
+        if (selectedModality === "REMOTE" && !isRemote) return false;
+        if (selectedModality === "IN_PERSON" && isRemote) return false;
 
         if (query) {
           const haystack = normalizeText(
@@ -91,6 +93,7 @@ export default function HomePage() {
               monitoring.monitor?.name ?? "",
               monitoring.laboratory?.name ?? "",
               monitoring.laboratory?.location ?? "",
+              monitoring.customLocation ?? "",
             ].join(" "),
           );
           if (!haystack.includes(query)) return false;
@@ -106,12 +109,12 @@ export default function HomePage() {
           ? dayDiff
           : a.schedule.startTime.localeCompare(b.schedule.startTime);
       });
-  }, [monitorings, search, selectedDay, selectedType]);
+  }, [monitorings, search, selectedDay, selectedModality]);
 
   function resetFilters() {
     setSearch("");
     setSelectedDay("");
-    setSelectedType("");
+    setSelectedModality("");
   }
 
   return (
@@ -194,16 +197,16 @@ export default function HomePage() {
             {(
               [
                 ["", "Todos"],
-                ["LABORATORY", "Laboratório"],
-                ["CLASSROOM", "Sala"],
+                ["IN_PERSON", "Presencial"],
+                ["REMOTE", "Remoto"],
               ] as const
             ).map(([value, label], index) => {
-              const active = selectedType === value;
+              const active = selectedModality === value;
               return (
                 <button
                   key={label}
                   type="button"
-                  onClick={() => setSelectedType(value)}
+                  onClick={() => setSelectedModality(value)}
                   className={`flex-1 cursor-pointer whitespace-nowrap px-3.5 py-2.5 text-[13.5px] font-semibold transition md:flex-none ${
                     index > 0 ? "border-l-[1.5px] border-[var(--ink)]" : ""
                   } ${
@@ -249,7 +252,7 @@ export default function HomePage() {
                 Tente outro termo, escolha outro dia ou limpe os filtros para
                 ver todos os horários cadastrados.
               </p>
-              {(search || selectedDay || selectedType) && (
+              {(search || selectedDay || selectedModality) && (
                 <button
                   type="button"
                   onClick={resetFilters}

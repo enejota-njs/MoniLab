@@ -35,20 +35,27 @@ export function LocationPicker({
   const counts = useMemo(() => {
     const labs = laboratories.filter((l) => l.type === "LABORATORY").length;
     const rooms = laboratories.filter((l) => l.type === "CLASSROOM").length;
-    return { all: laboratories.length, labs, rooms };
+    const remote = laboratories.filter((l) => l.type === "REMOTE").length;
+    return { all: laboratories.length, labs, rooms, remote };
   }, [laboratories]);
 
   const filtered = useMemo(() => {
     const q = normalizeText(search.trim());
 
-    return laboratories.filter((lab) => {
-      if (typeFilter && lab.type !== typeFilter) return false;
-      if (q) {
-        const text = normalizeText(`${lab.name} ${lab.location ?? ""}`);
-        if (!text.includes(q)) return false;
-      }
-      return true;
-    });
+    return laboratories
+      .filter((lab) => {
+        if (typeFilter && lab.type !== typeFilter) return false;
+        if (q) {
+          const text = normalizeText(`${lab.name} ${lab.location ?? ""}`);
+          if (!text.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (a.type === "REMOTE" && b.type !== "REMOTE") return -1;
+        if (b.type === "REMOTE" && a.type !== "REMOTE") return 1;
+        return 0;
+      });
   }, [laboratories, search, typeFilter]);
 
   function handlePick(id: string) {
@@ -74,7 +81,9 @@ export function LocationPicker({
             <small className="block text-xs text-[var(--ink-soft)]">
               {selectedLab.type === "LABORATORY"
                 ? "Laboratório"
-                : selectedLab.location ?? "Sala de aula"}
+                : selectedLab.type === "REMOTE"
+                  ? "Atendimento online"
+                  : selectedLab.location ?? "Sala de aula"}
             </small>
           </span>
         ) : (
@@ -111,6 +120,7 @@ export function LocationPicker({
                   ["", `Todos (${counts.all})`],
                   ["LABORATORY", `Labs (${counts.labs})`],
                   ["CLASSROOM", `Salas (${counts.rooms})`],
+                  ["REMOTE", "Remoto"],
                 ] as const
               ).map(([value, label], index) => {
                 const active = typeFilter === value;
@@ -143,6 +153,18 @@ export function LocationPicker({
               filtered.map((lab) => {
                 const isSelected = lab.id === selectedId;
                 const isLab = lab.type === "LABORATORY";
+                const isRemote = lab.type === "REMOTE";
+                const subtitleText = isLab
+                  ? "Laboratório · UEFS"
+                  : isRemote
+                    ? "Atendimento online"
+                    : lab.location ?? "UEFS";
+                const badgeStyle = isLab
+                  ? "bg-[var(--coral)] text-[var(--coral-ink)]"
+                  : isRemote
+                    ? "bg-[var(--ink)] text-[var(--paper)]"
+                    : "bg-[var(--teal)] text-[var(--teal-ink)]";
+                const badgeLabel = isLab ? "Lab" : isRemote ? "Remoto" : "Sala";
                 return (
                   <button
                     key={lab.id}
@@ -157,17 +179,13 @@ export function LocationPicker({
                         {lab.name}
                       </strong>
                       <small className="text-xs text-[var(--ink-soft)]">
-                        {isLab ? "Laboratório · UEFS" : lab.location ?? "UEFS"}
+                        {subtitleText}
                       </small>
                     </span>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isLab
-                          ? "bg-[var(--coral)] text-[var(--coral-ink)]"
-                          : "bg-[var(--teal)] text-[var(--teal-ink)]"
-                      }`}
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeStyle}`}
                     >
-                      {isLab ? "Lab" : "Sala"}
+                      {badgeLabel}
                     </span>
                   </button>
                 );

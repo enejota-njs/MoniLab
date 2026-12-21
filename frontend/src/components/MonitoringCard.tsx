@@ -15,7 +15,20 @@ export function MonitoringCard({
   actions,
 }: MonitoringCardProps) {
   const lab = monitoring.laboratory;
-  const isLab = lab?.type === "LABORATORY";
+
+  const badgeStyle =
+    lab?.type === "LABORATORY"
+      ? "bg-[var(--coral)] text-[var(--coral-ink)]"
+      : lab?.type === "REMOTE"
+        ? "bg-[var(--ink)] text-[var(--paper)]"
+        : "bg-[var(--teal)] text-[var(--teal-ink)]";
+
+  const badgeLabel =
+    lab?.type === "LABORATORY"
+      ? "Laboratório"
+      : lab?.type === "REMOTE"
+        ? "Remoto"
+        : "Sala de aula";
 
   return (
     <article className="mb-3 flex flex-wrap items-stretch gap-4 overflow-hidden rounded-[10px] border-[1.5px] border-[var(--border)] bg-[var(--white)] transition-colors hover:border-[var(--ink)] sm:flex-nowrap sm:gap-5">
@@ -32,22 +45,29 @@ export function MonitoringCard({
         </h3>
         <p className="mt-0.5 text-sm text-[var(--ink-soft)]">{subtitle}</p>
 
-        {lab && (
+        {lab ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
             <span
-              className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                isLab
-                  ? "bg-[var(--coral)] text-[var(--coral-ink)]"
-                  : "bg-[var(--teal)] text-[var(--teal-ink)]"
-              }`}
+              className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeStyle}`}
             >
-              {isLab ? "Laboratório" : "Sala de aula"}
+              {badgeLabel}
             </span>
             <strong className="font-semibold text-[var(--ink)]">
               {lab.name}
             </strong>
             {lab.location && <span>{lab.location}</span>}
           </div>
+        ) : (
+          monitoring.customLocation && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
+              <span className="inline-block whitespace-nowrap rounded-full bg-[var(--teal)] px-2.5 py-0.5 text-xs font-semibold text-[var(--teal-ink)]">
+                Presencial
+              </span>
+              <strong className="font-semibold text-[var(--ink)]">
+                {monitoring.customLocation}
+              </strong>
+            </div>
+          )
         )}
       </div>
 
